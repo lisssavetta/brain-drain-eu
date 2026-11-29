@@ -1,4 +1,7 @@
 library(readr)
+library(ggplot2)
+library(dplyr)
+library(tidyr)
 master <- read_csv("data/master.csv")
 View(master)
 
@@ -52,9 +55,6 @@ countries <- master %>%
 
 print(countries)
 
-library(ggplot2)
-library(dplyr)
-library(tidyr)
 
 # Загальні характеристики датасету
 cat("Countries:", n_distinct(master$geo), "\n")
@@ -77,6 +77,81 @@ master %>%
     housing_burden = mean(housing_burden_pct, na.rm = TRUE)
   ) %>%
   round(2)
+
+
+#---------------
+
+pop_young <- get_eurostat(
+  "demo_pjan",
+  time_format = "num",
+  filters = list(
+    geo = unique(master$geo),
+    age = paste0("Y", 20:34),
+    sex = "T"
+  )
+) %>%
+  rename(year = any_of(c("TIME_PERIOD", "time"))) %>%
+  group_by(geo, year) %>%
+  summarise(
+    age_groups = n_distinct(age[!is.na(values)]),
+    pop_20_34_jan = if (age_groups == 15) {
+      sum(values, na.rm = TRUE)
+    } else {
+      NA_real_
+    },
+    .groups = "drop"
+  ) %>%
+  arrange(geo, year) %>%
+  group_by(geo) %>%
+  mutate(
+    pop_20_34 = (pop_20_34_jan + lead(pop_20_34_jan)) / 2
+  ) %>%
+  ungroup() %>%
+  filter(year %in% 2010:2024) %>%
+  select(geo, year, pop_20_34)
+
+master_young <- master %>%
+  left_join(pop_young, by = c("geo", "year")) %>%
+  mutate(
+    emig_rate_young = emigranti / pop_20_34 * 100
+  )
+
+master_young %>%
+  summarise(
+    missing_population = sum(is.na(pop_20_34)),
+    missing_rate = sum(is.na(emig_rate_young))
+  )
+
+country_emig <- master_young %>%
+  group_by(country_name, skupina) %>%
+  summarise(
+    emig_rate = mean(emig_rate_young, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  arrange(emig_rate)
+
+ggplot(
+  country_emig,
+  aes(
+    x = reorder(country_name, emig_rate),
+    y = emig_rate,
+    fill = skupina
+  )
+) +
+  geom_col() +
+  coord_flip() +
+  labs(
+    title = "Youth emigration rate by country (2010–2024)",
+    subtitle = "Average annual emigration rate among population aged 20–34",
+    x = "Country",
+    y = "Emigration rate (%)",
+    fill = "Country group"
+  ) +
+  theme_minimal()
+#---------------
+
+
+
 
 #Графік 1. Рейтинг країн за рівнем молодіжної еміграції
 country_emig <- master %>%
