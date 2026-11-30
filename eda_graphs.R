@@ -1,4 +1,4 @@
-```r
+
 # 03_eda.R — дослідницький аналіз
 library(readr)
 library(dplyr)
@@ -25,6 +25,7 @@ n_distinct(d$geo)
 range(d$year)
 sum(is.na(d))
 sum(duplicated(d[c("geo", "year")]))
+sapply(d, class)
 
 summary(d[vars])
 
@@ -55,6 +56,7 @@ ggplot(d, aes(skupina, emig_real_rate_per1k, fill = skupina)) +
   labs(title = "Reálna emigrácia podľa skupiny krajín",
        x = "Skupina krajín", y = "Emigranti na 1 000 obyvateľov")
 
+#не дуже, можна замінити
 # 2. Vývoj emigrácie v čase
 ggplot(d, aes(year, emig_real_rate_per1k,
               group = geo, color = skupina)) +
@@ -62,7 +64,7 @@ ggplot(d, aes(year, emig_real_rate_per1k,
   facet_wrap(~skupina) +
   labs(title = "Vývoj emigrácie v rokoch 2010–2024",
        x = "Rok", y = "Emigranti na 1 000 obyvateľov")
-
+#може бути
 # 3. Vzťah mzdy a emigrácie
 ggplot(d, aes(mzda, emig_real_rate_per1k, color = skupina)) +
   geom_point(alpha = 0.6) +
@@ -71,6 +73,7 @@ ggplot(d, aes(mzda, emig_real_rate_per1k, color = skupina)) +
        x = "Čistá mzda (PPS)",
        y = "Emigranti na 1 000 obyvateľov")
 
+#треба буде доробити
 # 4. Rozdelenie ukazovateľov emigrácie
 d %>%
   select(all_of(ciele)) %>%
@@ -93,4 +96,3 @@ d %>%
   coord_flip() +
   labs(title = "Korelácia faktorov s reálnou emigráciou",
        x = "Ukazovateľ", y = "Spearmanova korelácia")
-```
