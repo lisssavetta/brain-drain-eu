@@ -68,10 +68,23 @@ zahranicie <- get_eurostat("lfst_lmbpcited", time_format = "num") %>%
   transmute(geo = citizen, year, educated_abroad_ths = `ED5-8`, total_abroad = TOTAL,
   educated_abroad_pct = educated_abroad_ths / total_abroad * 100)
 
+# сирі дані: тільки об'єднання і фільтр за роками
+raw <- Reduce(function(a, b) left_join(a, b, by = c("geo", "year")),
+              list(emi, emi_real, pop, mzda, nezam, nezam_edu, dan, hdp, cudzinci, zahranicie, kriminalita, chudoba, byvanie)) %>%
+  filter(year %in% 2010:2024)
+
+# A. ZÁKLADNÉ ŠTATISTIKY
+
+dim(raw)
+n_distinct(raw$geo)
+range(raw$year)
+sum(is.na(raw))
+sum(duplicated(raw[c("geo", "year")]))
+sapply(raw, class)
+
 
 # 5. Об'єднання, фільтрація країн, заповнення пропусків та розрахунок індикаторів
-master <- Reduce(function(a, b) left_join(a, b, by = c("geo", "year")),
-                 list(emi, emi_real, pop, mzda, nezam, nezam_edu, dan, hdp, cudzinci, zahranicie, kriminalita, chudoba, byvanie)) %>%
+master <- raw %>%
   filter(
     year %in% 2010:2024,
     # Естонія була видалена через то що був лище 1 запис, Молдова, Україна, Македонія, Північна Ірландія не в єс,
@@ -134,18 +147,3 @@ master %>% distinct(geo, skupina) %>% count(skupina)
 #educated_abroad_ths освічені громадяни за кордоном 15–64 роки
 #educated_abroad_pct — частка освічених серед громадян за кордоном
 #educated_abroad_per_1k — освічені громадяни за кордоном на 1000 жителів
-# 1. Фільтрація: залишаємо 2010-2024 рр. та виключаємо країни з критичною 
-#    нестачею даних (MD, UK, UA, MT, LI).
-# 2. Ризик бідності (poverty_risk_pct): об'єднання двох офіційних таблиць 
-#    Eurostat через coalesce() — беремо свіжі дані (ilc_peps01n, 2015+), 
-#    а для ранніх років (2010-2014) підставляємо попередній ряд (ilc_peps01).
-# 3. Злочинність та житло (crime_perception_pct, housing_burden_pct):
-#    - na.approx(maxgap = 2): плавна лінійна інтерполяція розривів до 2 років 
-#      між відомими спостереженнями всередині кожної окремої країни;
-#    - fill(.direction = "downup"): заповнення початкових (2010-2011) та 
-#      кінцевих (2023-2024) пропусків найближчим відомим роком цієї ж країни.
-# 4. Вищоосвічені за кордоном: після заповнення educated_abroad_pct і educated_abroad_per_1k
-#    перераховуються з educated_abroad_ths і total_abroad, щоб усі показники були узгоджені.
-# 5. Групи bohatšie / chudobnejšie: медіана середнього ВВП на душу рахується по країнах,
-#    а не по рядках, тому кожна країна має вагу 1.
-# ---------------------------------------------------------------------
