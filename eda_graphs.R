@@ -49,43 +49,41 @@ d %>%
 
 
 # B. GRAFY
-
+#-------------------
+#просто розділення значень
+#-------------------
 # 1. Emigrácia podľa skupiny krajín
 ggplot(d, aes(skupina, emig_real_rate_per1k, fill = skupina)) +
   geom_boxplot() +
   labs(title = "Reálna emigrácia podľa skupiny krajín",
        x = "Skupina krajín", y = "Emigranti na 1 000 obyvateľov")
+# G5. Vývoj v čase: skok v roku 2014
+farby <- c("chudobnejšie" = "#d95f02", "bohatšie" = "#1b9e77")
 
-#не дуже, можна замінити
-# 2. Vývoj emigrácie v čase
-ggplot(d, aes(year, emig_real_rate_per1k,
-              group = geo, color = skupina)) +
-  geom_line(alpha = 0.6) +
-  facet_wrap(~skupina) +
-  labs(title = "Vývoj emigrácie v rokoch 2010–2024",
-       x = "Rok", y = "Emigranti na 1 000 obyvateľov")
-#може бути
-# 3. Vzťah mzdy a emigrácie
-ggplot(d, aes(mzda, emig_real_rate_per1k, color = skupina)) +
-  geom_point(alpha = 0.6) +
-  geom_smooth(method = "lm", se = FALSE) +
-  labs(title = "Vzťah medzi mzdou a emigráciou",
-       x = "Čistá mzda (PPS)",
-       y = "Emigranti na 1 000 obyvateľov")
 
-#треба буде дороби
-# 4. Rozdelenie ukazovateľov emigrácie
-d %>%
-  select(all_of(ciele)) %>%
-  pivot_longer(everything()) %>%
-  ggplot(aes(value)) +
-  geom_histogram(bins = 25, fill = "steelblue") +
-  facet_wrap(~name, scales = "free") +
-  labs(title = "Rozdelenie ukazovateľov",
-       x = "Hodnota", y = "Počet pozorovaní")
+#-------------------
+#рзділення в часі і чому ми беремо дані для моделей з 2014 року(там скачок який спричинений зміною способу обліку)
+ggplot(d, aes(year, emig_real_rate_per1k, color = skupina)) +
+  geom_line(aes(group = geo), alpha = 0.25, show.legend = FALSE) +
+  stat_summary(fun = median, geom = "line", linewidth = 1.3, show.legend = FALSE) +
+  geom_vline(xintercept = 2013.5, linetype = "dashed") +
+  scale_color_manual(values = farby) + facet_wrap(~ skupina) +
+  labs(title = "Reálna emigrácia skokovo rastie medzi rokmi 2013 a 2014", x = "Rok", y = "Na 1 000 obyv.")
 
+
+# показує залежності 
+#1.паверті ріск норм лише а багатих поганий через аутлаєри(нижче видно)
+#2. незам там все норм,
+#3. мзда норм
+#4. хаусінг через скандинавів (DE,DK)
+#5. hdp все норм 
+#6. дань в багатих через стабільні країни(AT, DE, BE, DK)
+#в цьому блоці цей графік і 1 нижче в першому показує недуже впевненні значення
+#але графік нижчк показує що це через аутлаєри(скандинави зазвичай)
 # 5. Korelácie prediktorov s emigráciou
+# 6. Crime через ісландію(без неї все норм(нижче видно)) в багатих в бідних немає такого тренду 
 d %>%
+  filter(year >= 2014) %>%
   group_by(skupina) %>%
   summarise(across(all_of(pred),
                    ~cor(.x, emig_real_rate_per1k,
@@ -97,8 +95,10 @@ d %>%
   labs(title = "Korelácia faktorov s reálnou emigráciou",
        x = "Ukazovateľ", y = "Spearmanova korelácia")
 
+# для того щоб побачити аутлаєри з кор графіку
 # Один графік залежностей усіх факторів від реальної еміграції по всіх країнах
 d %>%
+  filter(year >= 2014) %>%
   group_by(geo, skupina) %>%
   summarise(across(c(all_of(pred), emig_real_rate_per1k), ~mean(.x, na.rm = TRUE)), .groups = "drop") %>%
   pivot_longer(cols = all_of(pred), names_to = "faktor", values_to = "hodnota") %>%
@@ -115,25 +115,18 @@ d %>%
   theme_minimal() +
   theme(legend.position = "bottom")
 
-library(ranger)
 
-# Навчаємо Random Forest для кожної групи та будуємо один графік важливості всіх факторів
-d %>%
-  select(skupina, emig_real_rate_per1k, any_of(c(pred, "pop", "mzda_lag1", "nezam_lag1", "nezam_edu_lag1", "hdp_lag1"))) %>%
-  na.omit() %>%
-  group_by(skupina) %>%
-  group_modify(~{
-    rf <- ranger(emig_real_rate_per1k ~ ., data = .x, num.trees = 500, importance = "permutation", seed = 42)
-    imp <- pmax(rf$variable.importance, 0)
-    tibble(faktor = names(imp), vplyv_pct = imp / sum(imp) * 100)
-  }) %>%
-  ggplot(aes(x = reorder(faktor, vplyv_pct), y = vplyv_pct, fill = skupina)) +
-  geom_col(position = "dodge") +
-  coord_flip() +
-  labs(title = "Ktoré faktory najviac ovplyvňujú emigráciu (Random Forest)",
-       subtitle = "Relatívna dôležitosť všetkých premenných súčasne (%)",
-       x = "Faktor", y = "Vplyv na emigráciu (%)", fill = "Skupina krajín") +
-  theme_minimal()
+# Oficiálna vs. reálna emigrácia (logaritmická os)
+ggplot(d, aes(emig_rate_per1k, emig_real_rate_per1k, color = skupina)) +
+  geom_point(alpha = 0.7) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed") +
+  scale_x_log10() + scale_y_log10() +
+  labs(title = "Oficiálna a reálna miera emigrácie spolu súvisia len slabo",
+       x = "Oficiálni emigranti na 1 000 obyvateľov (log)",
+       y = "Reálni emigranti na 1 000 obyvateľov (log)", color = "Skupina")
+#в результаті є 5 графіків позязвні між собою і пояснюють один одного, дані з 2014 року(бо в 2014 розі був скачок)
+# є дата є прості виписи статистичні і є графіки з висновками(перевесити в коді треба) 
+# можеш додаи 1-2 графіки з цвіків і з подмєнок для завдання
 
 
 
