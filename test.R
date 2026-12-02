@@ -1,271 +1,211 @@
+# 03_eda.R — дослідницький аналіз
 library(readr)
-library(ggplot2)
 library(dplyr)
 library(tidyr)
-master <- read_csv("data/master.csv")
-View(master)
+library(ggplot2)
 
-head(master, 10)
+d <- read_csv("data/master.csv", show_col_types = FALSE)
+d$skupina <- factor(d$skupina,
+                    levels = c("chudobnejšie", "bohatšie"))
 
-# Вибираємо тільки числові змінні
-numeric_data <- master[sapply(master, is.numeric)]
+theme_set(theme_minimal())
 
-# Описова статистика
-describe_stats <- data.frame(
-  N = sapply(numeric_data, function(x) sum(!is.na(x))),
-  Mean = sapply(numeric_data, function(x) mean(x, na.rm = TRUE)),
-  SD = sapply(numeric_data, function(x) sd(x, na.rm = TRUE)),
-  Min = sapply(numeric_data, function(x) min(x, na.rm = TRUE)),
-  Q1 = sapply(numeric_data, function(x) quantile(x, 0.25, na.rm = TRUE)),
-  Median = sapply(numeric_data, function(x) median(x, na.rm = TRUE)),
-  Q3 = sapply(numeric_data, function(x) quantile(x, 0.75, na.rm = TRUE)),
-  Max = sapply(numeric_data, function(x) max(x, na.rm = TRUE))
-)
+ciele <- c("emig_rate_per1k", "emig_real_rate_per1k",
+           "educated_abroad_per_1k")
+pred <- c("mzda", "nezam", "dan", "hdp",
+          "crime_perception_pct", "poverty_risk_pct",
+          "housing_burden_pct")
+vars <- c(ciele, pred)
 
-# Округлення до 2 знаків
-describe_stats <- round(describe_stats, 2)
-
-# Виведення результату
-print(describe_stats)
-
-variables <- c(
-  "emig_rate",
-  "educated_abroad_pct",
-  "educated_abroad_per_1k",
-  "nezam",
-  "mzda",
-  "poverty_risk_pct",
-  "housing_burden_pct"
-)
-
-group_stats <- aggregate(
-  master[variables],
-  by = list(Group = master$skupina),
-  FUN = function(x) mean(x, na.rm = TRUE)
-)
-
-group_stats[-1] <- lapply(group_stats[-1], round, digits = 2)
-
-print(group_stats)
-
-str(master)
-countries <- master %>%
-  distinct(geo, country_name) %>%
-  arrange(country_name)
-
-print(countries)
+farby <- c("chudobnejšie" = "#d95f02", "bohatšie" = "#1b9e77")
 
 
-# Загальні характеристики датасету
-cat("Countries:", n_distinct(master$geo), "\n")
-cat("Period:", min(master$year), "-", max(master$year), "\n")
-cat("Observations:", nrow(master), "\n")
+# ============================================================
+# A. ZÁKLADNÉ ŠTATISTIKY — VŠETKY DÁTA (2010–2024)
+# ============================================================
 
-# Кількість країн у групах
-master %>%
-  distinct(geo, skupina) %>%
-  count(skupina)
+dim(d)
+n_distinct(d$geo)
+range(d$year)
+sum(is.na(d))
+sum(duplicated(d[c("geo", "year")]))
+sapply(d, class)
 
-# Середні основні KPI
-master %>%
-  summarise(
-    emigration_rate = mean(emig_rate, na.rm = TRUE),
-    net_wage = mean(mzda, na.rm = TRUE),
-    youth_unemployment = mean(nezam, na.rm = TRUE),
-    tax_burden = mean(dan, na.rm = TRUE),
-    poverty_risk = mean(poverty_risk_pct, na.rm = TRUE),
-    housing_burden = mean(housing_burden_pct, na.rm = TRUE)
-  ) %>%
-  round(2)
+summary(d[vars])
+
+# Mediány podľa skupiny krajín
+d %>%
+  group_by(skupina) %>%
+  summarise(across(all_of(vars), ~median(.x, na.rm = TRUE)))
+
+# Korelácie medzi ukazovateľmi
+cor(d[vars], method = "spearman", use = "complete.obs")
+
+# Oficiálna a reálna emigrácia
+cor(d$emig_rate_per1k, d$emig_real_rate_per1k,
+    method = "spearman", use = "complete.obs")
+
+# Najvyššia reálna emigrácia
+d %>%
+  arrange(desc(emig_real_rate_per1k)) %>%
+  select(geo, year, emig_real_rate_per1k) %>%
+  head(10)
 
 
-#---------------
+# ============================================================
+# B. SKOK V ROKU 2014 (ešte všetky roky)
+# ============================================================
 
-pop_young <- get_eurostat(
-  "demo_pjan",
-  time_format = "num",
-  filters = list(
-    geo = unique(master$geo),
-    age = paste0("Y", 20:34),
-    sex = "T"
-  )
-) %>%
-  rename(year = any_of(c("TIME_PERIOD", "time"))) %>%
-  group_by(geo, year) %>%
-  summarise(
-    age_groups = n_distinct(age[!is.na(values)]),
-    pop_20_34_jan = if (age_groups == 15) {
-      sum(values, na.rm = TRUE)
-    } else {
-      NA_real_
-    },
-    .groups = "drop"
-  ) %>%
-  arrange(geo, year) %>%
-  group_by(geo) %>%
-  mutate(
-    pop_20_34 = (pop_20_34_jan + lead(pop_20_34_jan)) / 2
-  ) %>%
-  ungroup() %>%
-  filter(year %in% 2010:2024) %>%
-  select(geo, year, pop_20_34)
+# G5. Vývoj v čase: skok v roku 2014
+#рзділення в часі і чому ми беремо дані для моделей з 2014 року(там скачок який спричинений зміною способу обліку)
+ggplot(d, aes(year, emig_real_rate_per1k, color = skupina)) +
+  geom_line(aes(group = geo), alpha = 0.25, show.legend = FALSE) +
+  stat_summary(fun = median, geom = "line", linewidth = 1.3, show.legend = FALSE) +
+  geom_vline(xintercept = 2013.5, linetype = "dashed") +
+  scale_color_manual(values = farby) + facet_wrap(~ skupina) +
+  labs(title = "Reálna emigrácia skokovo rastie medzi rokmi 2013 a 2014", x = "Rok", y = "Na 1 000 obyv.")
 
-master_young <- master %>%
-  left_join(pop_young, by = c("geo", "year")) %>%
-  mutate(
-    emig_rate_young = emigranti / pop_20_34 * 100
-  )
 
-master_young %>%
-  summarise(
-    missing_population = sum(is.na(pop_20_34)),
-    missing_rate = sum(is.na(emig_rate_young))
-  )
+# ============================================================
+# C. ROZHODNUTIE: ďalej len 2014–2024 (zmena spôsobu evidencie)
+# ============================================================
 
-country_emig <- master_young %>%
-  group_by(country_name, skupina) %>%
-  summarise(
-    emig_rate = mean(emig_rate_young, na.rm = TRUE),
-    .groups = "drop"
-  ) %>%
-  arrange(emig_rate)
+d_all <- d
+d <- d %>% filter(year >= 2014)
 
-ggplot(
-  country_emig,
-  aes(
-    x = reorder(country_name, emig_rate),
-    y = emig_rate,
-    fill = skupina
-  )
-) +
-  geom_col() +
+
+# ============================================================
+# D. ZÁKLADNÉ ŠTATISTIKY — PREPOČET NA DÁTACH 2014–2024
+# ============================================================
+
+dim(d)
+n_distinct(d$geo)
+range(d$year)
+sum(is.na(d))
+sum(duplicated(d[c("geo", "year")]))
+sapply(d, class)
+
+summary(d[vars])
+
+# Mediány podľa skupiny krajín
+d %>%
+  group_by(skupina) %>%
+  summarise(across(all_of(vars), ~median(.x, na.rm = TRUE)))
+
+# Korelácie medzi ukazovateľmi
+cor(d[vars], method = "spearman", use = "complete.obs")
+
+# Oficiálna a reálna emigrácia
+cor(d$emig_rate_per1k, d$emig_real_rate_per1k,
+    method = "spearman", use = "complete.obs")
+
+cor(d$nezam, d$nezam_edu,
+    method = "spearman", use = "complete.obs")
+
+# Najvyššia reálna emigrácia
+d %>%
+  arrange(desc(emig_real_rate_per1k)) %>%
+  select(geo, year, emig_real_rate_per1k) %>%
+  head(10)
+
+
+# ============================================================
+# E. GRAFY (2014–2024)
+# ============================================================
+
+#-------------------
+#просто розділення значень
+#-------------------
+# 1. Emigrácia podľa skupiny krajín
+ggplot(d, aes(skupina, emig_real_rate_per1k, fill = skupina)) +
+  geom_boxplot() +
+  labs(title = "Reálna emigrácia podľa skupiny krajín",
+       x = "Skupina krajín", y = "Emigranti na 1 000 obyvateľov")
+
+
+# показує залежності 
+#1.паверті ріск норм лише а багатих поганий через аутлаєри(нижче видно)
+#2. незам там все норм,
+#3. мзда норм
+#4. хаусінг через скандинавів (DE,DK)
+#5. hdp все норм 
+#6. дань в багатих через стабільні країни(AT, DE, BE, DK)
+#в цьому блоці цей графік і 1 нижче в першому показує недуже впевненні значення
+#але графік нижчк показує що це через аутлаєри(скандинави зазвичай)
+# 5. Korelácie prediktorov s emigráciou
+# 6. Crime через ісландію(без неї все норм(нижче видно)) в багатих в бідних немає такого тренду 
+
+d %>%
+  group_by(skupina) %>%
+  summarise(across(all_of(pred),
+                   ~cor(.x, emig_real_rate_per1k,
+                        method = "spearman", use = "complete.obs"))) %>%
+  pivot_longer(-skupina) %>%
+  ggplot(aes(name, value, fill = skupina)) +
+  geom_col(position = "dodge") +
   coord_flip() +
-  labs(
-    title = "Youth emigration rate by country (2010–2024)",
-    subtitle = "Average annual emigration rate among population aged 20–34",
-    x = "Country",
-    y = "Emigration rate (%)",
-    fill = "Country group"
-  ) +
-  theme_minimal()
-#---------------
+  labs(title = "Korelácia faktorov s reálnou emigráciou",
+       x = "Ukazovateľ", y = "Spearmanova korelácia")
 
+# для того щоб побачити аутлаєри з кор графіку
+# Один графік залежностей усіх факторів від реальної еміграції по всіх країнах
+d %>%
+  group_by(geo, skupina) %>%
+  summarise(across(c(all_of(pred), emig_real_rate_per1k), ~mean(.x, na.rm = TRUE)), .groups = "drop") %>%
+  pivot_longer(cols = all_of(pred), names_to = "faktor", values_to = "hodnota") %>%
+  ggplot(aes(x = hodnota, y = emig_real_rate_per1k, color = skupina)) +
+  geom_point(size = 2.5, alpha = 0.85) +
+  geom_text(aes(label = geo), vjust = -0.6, size = 2.5, show.legend = FALSE) +
+  geom_smooth(method = "lm", se = FALSE, linewidth = 0.9) +
+  facet_wrap(~faktor, scales = "free_x", ncol = 3) +
+  labs(title = "Závislosť reálnej emigrácie od ekonomických a sociálnych faktorov v EÚ",
+       subtitle = "Priemerné hodnoty za jednotlivé krajiny (2014–2024)",
+       x = "Hodnota ukazovateľa",
+       y = "Reálna emigrácia (na 1 000 obyvateľov)",
+       color = "Skupina krajín") +
+  theme_minimal() +
+  theme(legend.position = "bottom")
 
+# Oficiálna vs. reálna emigrácia (logaritmická os), 2014–2024
+ggplot(d, aes(emig_rate_per1k, emig_real_rate_per1k, color = skupina)) +
+  geom_point(alpha = 0.7) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed") +
+  scale_x_log10() + scale_y_log10() +
+  labs(title = "Oficiálna a reálna miera emigrácie mladých (20–34 rokov) v EÚ",
+       subtitle = "Krajina × rok, 2014–2024; prerušovaná čiara = rovnaké hodnoty (y = x)",
+       x = "Oficiálni emigranti na 1 000 obyvateľov (log)",
+       y = "Reálni emigranti na 1 000 obyvateľov (log)",
+       color = "Skupina krajín")
 
+#в результаті є 5 графіків позязвні між собою і пояснюють один одного, дані з 2014 року(бо в 2014 розі був скачок)
+# є дата є прості виписи статистичні і є графіки з висновками(перевесити в коді треба) 
+# можеш додаи 1-2 графіки з цвіків і з подмєнок для завдання
 
-#Графік 1. Рейтинг країн за рівнем молодіжної еміграції
-country_emig <- master %>%
-  group_by(country_name, skupina) %>%
-  summarise(
-    emig_rate = mean(emig_rate, na.rm = TRUE),
-    .groups = "drop"
-  )
+# !!перевірити що краще взяти для моделей  nezam чи nezam_edu? мають кореляцію 0.86, але nezam_edu більше підходить по темі
 
-ggplot(country_emig,
-       aes(x = reorder(country_name, emig_rate),
-           y = emig_rate,
-           fill = skupina)) +
-  geom_col() +
-  coord_flip() +
-  labs(
-    title = "Youth emigration by country (2010–2024)",
-    x = "Country",
-    y = "Emigrants aged 20–34 per 1,000 inhabitants",
-    fill = "Country group"
-  ) +
-  theme_minimal()
-
-#Графік 2. Кореляційна матриця між чисельними атрибутами
-cor_data <- master %>%
-  select(
-    emig_rate,
-    mzda,
-    nezam,
-    dan,
-    hdp,
-    poverty_risk_pct,
-    housing_burden_pct,
-    foreigners_pct,
-    educated_abroad_pct
-  )
-
-cor_matrix <- cor(
-  cor_data,
-  use = "pairwise.complete.obs"
-)
-
-cor_long <- as.data.frame(as.table(cor_matrix))
-
-ggplot(cor_long,
-       aes(Var1, Var2, fill = Freq)) +
-  geom_tile(color = "white") +
+#1. Теплова карта кореляцій (усі 10 показників ciel + pred) 
+cor(d[vars], method = "spearman", use = "complete.obs") %>%
+  as.table() %>% as.data.frame() %>%
+  ggplot(aes(Var1, Var2, fill = Freq)) +
+  geom_tile() +
   geom_text(aes(label = round(Freq, 2)), size = 3) +
-  scale_fill_gradient2(
-    low = "blue",
-    mid = "white",
-    high = "red",
-    midpoint = 0,
-    limits = c(-1, 1)
-  ) +
-  labs(
-    title = "Correlation matrix",
-    x = "",
-    y = "",
-    fill = "Correlation"
-  ) +
-  theme_minimal() +
-  theme(
-    axis.text.x = element_text(angle = 45, hjust = 1)
-  )
+  scale_fill_gradient2(low = "#b2182b", mid = "white", high = "#2166ac",
+                       limits = c(-1, 1)) +
+  labs(title = "Spearmanova korelácia medzi ukazovateľmi",
+       subtitle = "Riadky krajina × rok, 2014–2024",
+       x = NULL, y = NULL, fill = "ρ") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
 
-# Графік 3. Динаміка еміграції за роками
-# тут видно різкий спад у 2020 році (ковід)
-year_emig <- master %>%
-  group_by(year, skupina) %>%
-  summarise(
-    mean_emig = mean(emig_rate, na.rm = TRUE),
-    .groups = "drop"
-  )
 
-ggplot(year_emig,
-       aes(x = year, y = mean_emig, color = skupina)) +
-  geom_line(linewidth = 1.2) +
-  geom_point(size = 2) +
-  scale_x_continuous(breaks = seq(2010, 2024, 2)) +
-  labs(
-    title = "Youth emigration trends (2010–2024)",
-    x = "Year",
-    y = "Average emigration rate",
-    color = "Country group"
-  ) +
-  theme_minimal() 
+# Рейтинг країн за реальною еміграцією
+d %>%
+  group_by(geo, skupina) %>%
+  summarise(emig = mean(emig_real_rate_per1k, na.rm = TRUE), .groups = "drop") %>%
+  ggplot(aes(reorder(geo, emig), emig, fill = skupina)) +
+  geom_col() +
+  coord_flip() +
+  scale_fill_manual(values = farby) +
+  labs(title = "Priemerná reálna emigrácia mladých (20–34 rokov) podľa krajín",
+       subtitle = "Priemer za roky 2014–2024",
+       x = NULL, y = "Emigranti na 1 000 obyvateľov", fill = "Skupina krajín")
 
-# Comparison of distributions of socioeconomic indicators between richer and less developed EU countries (2010–2024)
-box_data <- master %>%
-  select(
-    skupina,
-    emig_rate,
-    mzda,
-    nezam,
-    dan,
-    poverty_risk_pct,
-    housing_burden_pct
-  ) %>%
-  pivot_longer(
-    cols = -skupina,
-    names_to = "variable",
-    values_to = "value"
-  )
-
-ggplot(box_data,
-       aes(x = skupina, y = value, fill = skupina)) +
-  geom_boxplot(alpha = 0.7, na.rm = TRUE) +
-  facet_wrap(~ variable, scales = "free_y") +
-  labs(
-    title = "Comparison of country groups",
-    x = "Country group",
-    y = "Value",
-    fill = "Country group"
-  ) +
-  theme_minimal() +
-  theme(legend.position = "none")

@@ -116,22 +116,6 @@ d %>%
   theme_minimal() +
   theme(legend.position = "bottom")
 
-
-# Oficiálna vs. reálna emigrácia (logaritmická os)
-#ggplot(d, aes(emig_rate_per1k, emig_real_rate_per1k, color = skupina)) +
-#  geom_point(alpha = 0.7) +
-#  geom_abline(slope = 1, intercept = 0, linetype = "dashed") +
-#  scale_x_log10() + scale_y_log10() +
-#  labs(title = "Oficiálna a reálna miera emigrácie spolu súvisia len slabo",
-#       x = "Oficiálni emigranti na 1 000 obyvateľov (log)",
-#       y = "Reálni emigranti na 1 000 obyvateľov (log)", color = "Skupina")
-
-
-#в результаті є 5 графіків позязвні між собою і пояснюють один одного, дані з 2014 року(бо в 2014 розі був скачок)
-# є дата є прості виписи статистичні і є графіки з висновками(перевесити в коді треба) 
-# можеш додаи 1-2 графіки з цвіків і з подмєнок для завдання
-
-# додала фільтр на 2014 рік + зміна підпису
 # Oficiálna vs. reálna emigrácia (logaritmická os), 2014–2024
 d %>%
   filter(year >= 2014) %>%
@@ -144,4 +128,10 @@ d %>%
        x = "Oficiálni emigranti na 1 000 obyvateľov (log)",
        y = "Reálni emigranti na 1 000 obyvateľov (log)",
        color = "Skupina krajín")
+
+#в результаті є 5 графіків позязвні між собою і пояснюють один одного, дані з 2014 року(бо в 2014 розі був скачок)
+# є дата є прості виписи статистичні і є графіки з висновками(перевесити в коді треба) 
+# можеш додаи 1-2 графіки з цвіків і з подмєнок для завдання
+
+# додала фільтр на 2014 рік + зміна підпису
 
