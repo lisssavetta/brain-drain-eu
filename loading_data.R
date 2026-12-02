@@ -60,6 +60,7 @@ cudzinci <- get_eurostat("migr_pop1ctz", time_format = "num", filters = list(cit
   filter(nchar(geo) == 2) %>%
   pivot_wider(id_cols = c(geo, year), names_from = citizen, values_from = values) %>%
   transmute(geo, year)
+# прибрати??
 
 zahranicie <- get_eurostat("lfst_lmbpcited", time_format = "num") %>%
   rename(year = any_of(c("TIME_PERIOD", "time"))) %>%
@@ -71,7 +72,7 @@ zahranicie <- get_eurostat("lfst_lmbpcited", time_format = "num") %>%
 # сирі дані: тільки об'єднання і фільтр за роками
 raw <- Reduce(function(a, b) left_join(a, b, by = c("geo", "year")),
               list(emi, emi_real, pop, mzda, nezam, nezam_edu, dan, hdp, cudzinci, zahranicie, kriminalita, chudoba, byvanie)) %>%
-  filter(year %in% 2010:2024)
+  filter(year %in% 2010:2024) # !!!!!! cudzinci
 
 # A. ZÁKLADNÉ ŠTATISTIKY
 

@@ -82,6 +82,7 @@ ggplot(d, aes(year, emig_real_rate_per1k, color = skupina)) +
 #але графік нижчк показує що це через аутлаєри(скандинави зазвичай)
 # 5. Korelácie prediktorov s emigráciou
 # 6. Crime через ісландію(без неї все норм(нижче видно)) в багатих в бідних немає такого тренду 
+
 d %>%
   filter(year >= 2014) %>%
   group_by(skupina) %>%
@@ -108,7 +109,7 @@ d %>%
   geom_smooth(method = "lm", se = FALSE, linewidth = 0.9) +
   facet_wrap(~faktor, scales = "free_x", ncol = 3) +
   labs(title = "Závislosť reálnej emigrácie od ekonomických a sociálnych faktorov v EÚ",
-       subtitle = "Priemerné hodnoty za jednotlivé krajiny (2010–2024)",
+       subtitle = "Priemerné hodnoty za jednotlivé krajiny (2014–2024)",
        x = "Hodnota ukazovateľa",
        y = "Reálna emigrácia (na 1 000 obyvateľov)",
        color = "Skupina krajín") +
@@ -117,17 +118,30 @@ d %>%
 
 
 # Oficiálna vs. reálna emigrácia (logaritmická os)
-ggplot(d, aes(emig_rate_per1k, emig_real_rate_per1k, color = skupina)) +
-  geom_point(alpha = 0.7) +
-  geom_abline(slope = 1, intercept = 0, linetype = "dashed") +
-  scale_x_log10() + scale_y_log10() +
-  labs(title = "Oficiálna a reálna miera emigrácie spolu súvisia len slabo",
-       x = "Oficiálni emigranti na 1 000 obyvateľov (log)",
-       y = "Reálni emigranti na 1 000 obyvateľov (log)", color = "Skupina")
+#ggplot(d, aes(emig_rate_per1k, emig_real_rate_per1k, color = skupina)) +
+#  geom_point(alpha = 0.7) +
+#  geom_abline(slope = 1, intercept = 0, linetype = "dashed") +
+#  scale_x_log10() + scale_y_log10() +
+#  labs(title = "Oficiálna a reálna miera emigrácie spolu súvisia len slabo",
+#       x = "Oficiálni emigranti na 1 000 obyvateľov (log)",
+#       y = "Reálni emigranti na 1 000 obyvateľov (log)", color = "Skupina")
+
+
 #в результаті є 5 графіків позязвні між собою і пояснюють один одного, дані з 2014 року(бо в 2014 розі був скачок)
 # є дата є прості виписи статистичні і є графіки з висновками(перевесити в коді треба) 
 # можеш додаи 1-2 графіки з цвіків і з подмєнок для завдання
 
-
-
+# додала фільтр на 2014 рік + зміна підпису
+# Oficiálna vs. reálna emigrácia (logaritmická os), 2014–2024
+d %>%
+  filter(year >= 2014) %>%
+  ggplot(aes(emig_rate_per1k, emig_real_rate_per1k, color = skupina)) +
+  geom_point(alpha = 0.7) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed") +
+  scale_x_log10() + scale_y_log10() +
+  labs(title = "Oficiálna a reálna miera emigrácie mladých (20–34 rokov) v EÚ",
+       subtitle = "Krajina × rok, 2014–2024; prerušovaná čiara = rovnaké hodnoty (y = x)",
+       x = "Oficiálni emigranti na 1 000 obyvateľov (log)",
+       y = "Reálni emigranti na 1 000 obyvateľov (log)",
+       color = "Skupina krajín")
 
