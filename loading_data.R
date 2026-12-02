@@ -54,14 +54,6 @@ chudoba <- full_join(chudoba_new, chudoba_old, by = c("geo", "year")) %>%
   transmute(geo, year, poverty_risk_pct = coalesce(pov_new, pov_old))
 byvanie     <- get_var("ilc_lvho07a", rskpovth == "TOTAL", age == "TOTAL", sex == "T", unit == "PC", col_name = "housing_burden_pct")
 
-# 4. Завантаження складних таблиць (іноземці та фахівці за кордоном)
-cudzinci <- get_eurostat("migr_pop1ctz", time_format = "num", filters = list(citizen = c("FOR_STLS", "TOTAL"), age = "TOTAL", sex = "T")) %>%
-  rename(year = any_of(c("TIME_PERIOD", "time"))) %>%
-  filter(nchar(geo) == 2) %>%
-  pivot_wider(id_cols = c(geo, year), names_from = citizen, values_from = values) %>%
-  transmute(geo, year)
-# прибрати??
-
 zahranicie <- get_eurostat("lfst_lmbpcited", time_format = "num") %>%
   rename(year = any_of(c("TIME_PERIOD", "time"))) %>%
   filter(age == "Y15-64", isced11 %in% c("TOTAL", "ED5-8"), c_resid == "EU27_2020", nchar(citizen) == 2) %>%
@@ -71,7 +63,7 @@ zahranicie <- get_eurostat("lfst_lmbpcited", time_format = "num") %>%
 
 # сирі дані: тільки об'єднання і фільтр за роками
 raw <- Reduce(function(a, b) left_join(a, b, by = c("geo", "year")),
-              list(emi, emi_real, pop, mzda, nezam, nezam_edu, dan, hdp, cudzinci, zahranicie, kriminalita, chudoba, byvanie)) %>%
+              list(emi, emi_real, pop, mzda, nezam, nezam_edu, dan, hdp, zahranicie, kriminalita, chudoba, byvanie)) %>%
   filter(year %in% 2010:2024) # !!!!!! cudzinci
 
 # A. ZÁKLADNÉ ŠTATISTIKY
