@@ -2,34 +2,34 @@
 library(readr)
 library(dplyr)
 library(tidyr)
+library(purrr)
 library(tidymodels)
 
-set.seed(123)
-
-# 1. Dáta (2014–2024), výber premenných a filter krajín s kompletnými 11 rokmi
+# 1. Premenné (po kontrole v 05 prípadne vymeňte nezam za nezam_edu)
 pred <- c("mzda", "nezam_edu", "dan",
           "crime_perception_pct", "poverty_risk_pct",
           "housing_burden_pct")
 
+# 2. Dáta: len krajiny s kompletnými údajmi za všetkých 11 rokov
 dat <- read_csv("data/master.csv", show_col_types = FALSE) %>%
   filter(year >= 2014) %>%
   group_by(geo) %>%
-  filter(n() == 11) %>%                      # iba krajiny s kompletnými údajmi za 2014–2024 (15 krajín) тому що ми не можемо взяти країни яких немає історії або не згадувалися взагалі в тесті. наприклад як SK, IS etc. 
+  filter(n_distinct(year) == 11) %>%
   ungroup() %>%
   select(geo, year, emig_real_rate_per1k, all_of(pred))
 
-# Kontrola počtu krajín a riadkov
-n_distinct(dat$geo)
-nrow(dat)
-
-# 2. Rozdelenie: tréning 2014–2021, test 2022–2024
+# 3. Rozdelenie: tréning 2014–2021, test 2022–2024
 train <- dat %>% filter(year <= 2021)
 test  <- dat %>% filter(year >= 2022)
 
-# Metriky zvolené vopred: hlavná RMSE, pomocná MAE
-metriky <- metric_set(rmse, mae)
+# Kontrola dát
+cat("Krajiny:", n_distinct(dat$geo), "| riadky:", nrow(dat),
+    "| tréning:", nrow(train), "| test:", nrow(test), "\n")
+stopifnot(!anyNA(dat), setequal(train$geo, test$geo))
 
-# 3. Naivné modely
+metriky <- metric_set(rmse, mae)          # hlavná RMSE, pomocná MAE
+
+# 4. Naivné modely
 naiv_priemer <- mean(train$emig_real_rate_per1k)
 
 naiv_posledna <- train %>%
@@ -37,41 +37,41 @@ naiv_posledna <- train %>%
   select(geo, odhad_posledna = emig_real_rate_per1k)
 
 test <- test %>% left_join(naiv_posledna, by = "geo")
+stopifnot(!anyNA(test$odhad_posledna))
 
-# 4. Recept: geo a year nie sú prediktory, ostatné štandardizujeme
+# 5. Recept: geo a year nie sú prediktory, ostatné štandardizujeme
 recept <- recipe(emig_real_rate_per1k ~ ., data = train) %>%
   update_role(geo, year, new_role = "id") %>%
   step_normalize(all_predictors())
 
-# 5. Lineárna regresia
+# 6. Lineárna regresia
 wf_lm <- workflow() %>%
   add_recipe(recept) %>%
   add_model(linear_reg() %>% set_engine("lm"))
 
 fit_lm <- fit(wf_lm, train)
 
-# 6. LASSO: ladenie penalty 5-násobnou CV, skupiny podľa krajín
-folds <- group_vfold_cv(train, group = geo, v = 5)
+# 7. LASSO: ladenie penalty 5-násobnou CV, skupiny podľa krajín
+mriezka <- tibble(penalty = 10^seq(-3, 0.5, length.out = 30))
 
 wf_lasso <- workflow() %>%
   add_recipe(recept) %>%
   add_model(linear_reg(penalty = tune(), mixture = 1) %>%
               set_engine("glmnet"))
 
-lasso_tune <- tune_grid(
-  wf_lasso,
-  resamples = folds,
-  grid = tibble(penalty = 10^seq(-3, 0.5, length.out = 30)),
-  metrics = metriky
-)
+set.seed(123)
+folds <- group_vfold_cv(train, group = geo, v = 5)
 
-autoplot(lasso_tune)                         # kontrola: minimum nie je na kraji mriežky
+lasso_tune <- tune_grid(wf_lasso, resamples = folds,
+                        grid = mriezka, metrics = metriky)
+
+autoplot(lasso_tune)
 best <- select_best(lasso_tune, metric = "rmse")
 best
 
 fit_lasso <- finalize_workflow(wf_lasso, best) %>% fit(train)
 
-# 7. Hodnotenie na testovacej vzorke (jediné)
+# 8. Hodnotenie na testovacej vzorke (jediné)
 hodnot <- function(odhad, nazov) {
   tibble(truth = test$emig_real_rate_per1k, estimate = odhad) %>%
     metriky(truth, estimate) %>%
@@ -90,9 +90,26 @@ vysledky <- bind_rows(
 
 vysledky
 
-# 8. Koeficienty (smer a výber premenných)
+# 9. Koeficienty (smer a výber premenných)
 tidy(fit_lm)
 tidy(fit_lasso) %>% filter(estimate != 0)
 
-# H1. Якість життя важить не менше за гроші Твердження: бідність, витрати на житло і відчуття злочинності пов'язані з еміграцією так само сильно, як зарплата.
-# берем nezam_edu, з незам мають малу різницю по результатам, але це нам більше підходить по темі
+# 10. Stabilita výberu premenných: 20 rôznych rozdelení do foldov (len tréning)
+stabilita <- map_dfr(1:20, function(s) {
+  set.seed(s)
+  fl <- group_vfold_cv(train, group = geo, v = 5)
+  tn <- tune_grid(wf_lasso, resamples = fl, grid = mriezka, metrics = metriky)
+  b  <- select_best(tn, metric = "rmse")
+  finalize_workflow(wf_lasso, b) %>% fit(train) %>%
+    tidy() %>%
+    filter(term != "(Intercept)") %>%
+    mutate(seed = s, penalty = b$penalty, ponechana = estimate != 0)
+})
+
+stabilita %>%
+  group_by(term) %>%
+  summarise(ponechana_v_pct = mean(ponechana) * 100,
+            priemerny_koef  = mean(estimate)) %>%
+  arrange(desc(ponechana_v_pct))
+
+summary(stabilita$penalty)

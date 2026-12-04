@@ -106,3 +106,39 @@ print(vysledky_skupiny)
 # 6. Porovnanie vybraných faktorov (nenulové koeficienty LASSO)
 koef_skupiny <- bind_rows(res_bohatsie$koeficienty, res_chudobnejsie$koeficienty)
 print(koef_skupiny)
+
+# 7. Stabilita výberu premenných v skupinách (20 rôznych rozdelení do foldov)
+stabilita_skupiny <- function(df_skupina, nazov) {
+  train <- df_skupina %>% filter(year <= 2021) %>% select(-skupina)
+  
+  recept <- recipe(emig_real_rate_per1k ~ ., data = train) %>%
+    update_role(geo, year, new_role = "id") %>%
+    step_normalize(all_predictors())
+  
+  wf <- workflow() %>%
+    add_recipe(recept) %>%
+    add_model(linear_reg(penalty = tune(), mixture = 1) %>%
+                set_engine("glmnet"))
+  
+  mriezka <- tibble(penalty = 10^seq(-3, 0.5, length.out = 30))
+  
+  map_dfr(1:20, function(s) {
+    set.seed(s)
+    tn <- tune_grid(wf, resamples = group_vfold_cv(train, group = geo, v = 5),
+                    grid = mriezka, metrics = metriky)
+    b <- select_best(tn, metric = "rmse")
+    finalize_workflow(wf, b) %>% fit(train) %>% tidy() %>%
+      filter(term != "(Intercept)") %>%
+      mutate(seed = s, ponechana = estimate != 0)
+  }) %>%
+    group_by(term) %>%
+    summarise(ponechana_v_pct = mean(ponechana) * 100,
+              priemerny_koef  = mean(estimate)) %>%
+    mutate(skupina = nazov) %>%
+    arrange(desc(ponechana_v_pct))
+}
+
+bind_rows(
+  stabilita_skupiny(filter(dat, skupina == "bohatšie"),     "bohatšie"),
+  stabilita_skupiny(filter(dat, skupina == "chudobnejšie"), "chudobnejšie")
+)
