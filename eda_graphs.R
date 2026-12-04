@@ -13,7 +13,7 @@ theme_set(theme_minimal())
 
 ciele <- c("emig_rate_per1k", "emig_real_rate_per1k",
            "educated_abroad_per_1k")
-pred <- c("mzda", "nezam", "dan", "hdp",
+pred <- c("mzda", "nezam_edu", "dan", "hdp",
           "crime_perception_pct", "poverty_risk_pct",
           "housing_burden_pct")
 vars <- c(ciele, pred)
