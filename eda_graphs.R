@@ -11,8 +11,7 @@ d$skupina <- factor(d$skupina,
 
 theme_set(theme_minimal())
 
-ciele <- c("emig_rate_per1k", "emig_real_rate_per1k",
-           "educated_abroad_per_1k")
+ciele <- c("emig_rate_per1k", "emig_real_rate_per1k")
 pred <- c("mzda", "nezam_edu", "dan", "hdp",
           "crime_perception_pct", "poverty_risk_pct",
           "housing_burden_pct")
@@ -61,6 +60,8 @@ ggplot(d, aes(skupina, emig_real_rate_per1k, fill = skupina)) +
 farby <- c("chudobnejšie" = "#d95f02", "bohatšie" = "#1b9e77")
 
 
+
+
 #-------------------
 #рзділення в часі і чому ми беремо дані для моделей з 2014 року(там скачок який спричинений зміною способу обліку)
 ggplot(d, aes(year, emig_real_rate_per1k, color = skupina)) +
@@ -70,6 +71,18 @@ ggplot(d, aes(year, emig_real_rate_per1k, color = skupina)) +
   scale_color_manual(values = farby) + facet_wrap(~ skupina) +
   labs(title = "Reálna emigrácia skokovo rastie medzi rokmi 2013 a 2014", x = "Rok", y = "Na 1 000 obyv.")
 
+
+# Рейтинг країн за реальною еміграцією
+d %>%
+  group_by(geo, skupina) %>%
+  summarise(emig = mean(emig_real_rate_per1k, na.rm = TRUE), .groups = "drop") %>%
+  ggplot(aes(reorder(geo, emig), emig, fill = skupina)) +
+  geom_col() +
+  coord_flip() +
+  scale_fill_manual(values = farby) +
+  labs(title = "Priemerná reálna emigrácia mladých (20–34 rokov) podľa krajín",
+       subtitle = "Priemer za roky 2014–2024",
+       x = NULL, y = "Emigranti na 1 000 obyvateľov", fill = "Skupina krajín")
 
 # показує залежності 
 #1.паверті ріск норм лише а багатих поганий через аутлаєри(нижче видно)
@@ -134,4 +147,19 @@ d %>%
 # можеш додаи 1-2 графіки з цвіків і з подмєнок для завдання
 
 # додала фільтр на 2014 рік + зміна підпису
+#1. Теплова карта кореляцій (усі 10 показників ciel + pred) 
+cor(d[vars], method = "spearman", use = "complete.obs") %>%
+  as.table() %>% as.data.frame() %>%
+  ggplot(aes(Var1, Var2, fill = Freq)) +
+  geom_tile() +
+  geom_text(aes(label = round(Freq, 2)), size = 3) +
+  scale_fill_gradient2(low = "#b2182b", mid = "white", high = "#2166ac",
+                       limits = c(-1, 1)) +
+  labs(title = "Spearmanova korelácia medzi ukazovateľmi",
+       subtitle = "Riadky krajina × rok, 2014–2024",
+       x = NULL, y = NULL, fill = "ρ") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+
+
 

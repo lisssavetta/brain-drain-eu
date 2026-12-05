@@ -6,11 +6,15 @@ library(readr)
 dir.create("data", showWarnings = FALSE)
 
 # 1. Універсальна функція завантаження та базового очищення
-get_var <- function(id, ..., col_name = "val", geo_col = "geo") {
-  d <- get_eurostat(id, time_format = "num")
+# робить із часу стовпець year (у нових версіях пакета він називається TIME_PERIOD)
+rok <- function(d) {
   if ("TIME_PERIOD" %in% names(d)) d <- rename(d, time = TIME_PERIOD)
-  d %>%
-    rename(year = time, geo = all_of(geo_col)) %>%
+  rename(d, year = time)
+}
+
+get_var <- function(id, ..., col_name = "val") {
+  get_eurostat(id, time_format = "num") %>%
+    rok() %>%
     filter(..., nchar(geo) == 2) %>%
     select(geo, year, !!col_name := values)
 }
@@ -24,12 +28,11 @@ emi <- get_var("migr_emi2", agedef == "COMPLET", sex == "T", age %in% paste0("Y"
 # Очищаємо пошкоджений кеш і качаємо заново з update_cache = TRUE
 clean_eurostat_cache()
 emi_real <- get_eurostat("migr_imm1ctz", time_format = "num") %>%
-  rename(year = any_of(c("TIME_PERIOD", "time"))) %>%
+  rok() %>%
   filter(sex == "T", age %in% c("Y20-24", "Y25-29", "Y30-34"), year %in% 2010:2024,
          nchar(geo) == 2, nchar(citizen) == 2, geo != citizen, !is.na(values)) %>%
   group_by(geo = citizen, year) %>%
   summarise(emigranti_real = sum(values), .groups = "drop")
-
 
 
 # така категорія вікова бо "мозги"(код вище) це молоді люди зазвичай(20-34),беробіття(nezam)(15-24) 
@@ -37,7 +40,6 @@ emi_real <- get_eurostat("migr_imm1ctz", time_format = "num") %>%
 # освічені закороном(15-64) бо працездатна частина населення 
 pop   <- get_var("demo_gind", indic_de == "AVG", col_name = "pop")
 mzda  <- get_var("earn_nt_netft", unit == "PPS", !grepl("AVG", statinfo), col_name = "mzda")
-nezam <- get_var("une_rt_a", age == "Y15-24", unit == "PC_ACT", sex == "T", col_name = "nezam")
 nezam_edu <- get_var("lfsa_urgaed", age %in% c("Y20-24", "Y25-29", "Y30-34"),
                      isced11 == "ED5-8", unit == "PC", sex == "T", col_name = "val") %>%
   group_by(geo, year) %>%
@@ -54,20 +56,12 @@ chudoba <- full_join(chudoba_new, chudoba_old, by = c("geo", "year")) %>%
   transmute(geo, year, poverty_risk_pct = coalesce(pov_new, pov_old))
 byvanie     <- get_var("ilc_lvho07a", rskpovth == "TOTAL", age == "TOTAL", sex == "T", unit == "PC", col_name = "housing_burden_pct")
 
-zahranicie <- get_eurostat("lfst_lmbpcited", time_format = "num") %>%
-  rename(year = any_of(c("TIME_PERIOD", "time"))) %>%
-  filter(age == "Y15-64", isced11 %in% c("TOTAL", "ED5-8"), c_resid == "EU27_2020", nchar(citizen) == 2) %>%
-  pivot_wider(id_cols = c(citizen, year), names_from = isced11, values_from = values) %>%
-  transmute(geo = citizen, year, educated_abroad_ths = `ED5-8`, total_abroad = TOTAL,
-  educated_abroad_pct = educated_abroad_ths / total_abroad * 100)
-
 # сирі дані: тільки об'єднання і фільтр за роками
 raw <- Reduce(function(a, b) left_join(a, b, by = c("geo", "year")),
-              list(emi, emi_real, pop, mzda, nezam, nezam_edu, dan, hdp, zahranicie, kriminalita, chudoba, byvanie)) %>%
+              list(emi, emi_real, pop, mzda, nezam_edu, dan, hdp, kriminalita, chudoba, byvanie)) %>%
   filter(year %in% 2010:2024) 
 
 # A. ZÁKLADNÉ ŠTATISTIKY
-
 dim(raw)
 n_distinct(raw$geo)
 range(raw$year)
@@ -77,9 +71,12 @@ sapply(raw, class)
 
 
 # 5. Об'єднання, фільтрація країн, заповнення пропусків та розрахунок індикаторів
+# змінні, у яких заповнюємо пропуски
+cols <- c("mzda", "nezam_edu", "dan",
+          "crime_perception_pct", "housing_burden_pct")
+
 master <- raw %>%
   filter(
-    year %in% 2010:2024,
     # Естонія була видалена через то що був лище 1 запис, Молдова, Україна, Македонія, Північна Ірландія не в єс,
     # Мальта немає багато даних і немає тотал еброад, Ліхтенштейн 1 запис(2020 вроді), 
     #Люксембург і Мальта немають проблем з міграцією 
@@ -89,28 +86,18 @@ master <- raw %>%
   arrange(year) %>%
   mutate(
     # Плавно заповнюємо розриви у 1-2 роки через пряму яка проводиться між точками 
-    mzda                   = zoo::na.approx(mzda, maxgap = 2, na.rm = FALSE),
-    nezam_edu              = zoo::na.approx(nezam_edu, maxgap = 2, na.rm = FALSE),
-    dan                    = zoo::na.approx(dan, maxgap = 2, na.rm = FALSE),
-    total_abroad           = zoo::na.approx(total_abroad, maxgap = 2, na.rm = FALSE),
-    educated_abroad_ths    = zoo::na.approx(educated_abroad_ths, maxgap = 2, na.rm = FALSE),
-    educated_abroad_pct    = zoo::na.approx(educated_abroad_pct, maxgap = 2, na.rm = FALSE),
-    crime_perception_pct   = zoo::na.approx(crime_perception_pct, maxgap = 2, na.rm = FALSE),
-    housing_burden_pct     = zoo::na.approx(housing_burden_pct, maxgap = 2, na.rm = FALSE),
+    across(all_of(cols), ~ zoo::na.approx(.x, maxgap = 2, na.rm = FALSE)),
     
     # Розраховуємо відносні індикатори та середній ВВП
-    emig_real_rate_per1k = emigranti_real / pop * 1000,
-    emig_rate_per1k             = emigranti / pop * 1000,
-    educated_abroad_per_1k = educated_abroad_ths * 1e6 / pop,
+    emig_real_rate_per1k   = emigranti_real / pop * 1000,
+    emig_rate_per1k        = emigranti / pop * 1000,
     hdp_priemer            = mean(hdp, na.rm = TRUE)
   ) %>%
   # Якщо пропущені останні роки або перші, підтягуємо останнє відоме значення цієї країни
-  fill(educated_abroad_per_1k, nezam_edu, educated_abroad_ths, total_abroad, educated_abroad_pct, dan, mzda, crime_perception_pct, housing_burden_pct, .direction = "downup") %>%
+  fill(all_of(cols), .direction = "downup") %>%
   ungroup() %>%
   mutate(
     # ВИПРАВЛЕННЯ: відсоток і показник на 1000 перераховуємо ПІСЛЯ заповнення, щоб вони збігалися з ths і total
-    educated_abroad_pct    = educated_abroad_ths / total_abroad * 100,
-    educated_abroad_per_1k = educated_abroad_ths * 1e6 / pop,
     country_name           = label_eurostat(geo, dic = "geo")
   ) %>%
   relocate(country_name, .after = geo)
@@ -128,9 +115,6 @@ write_csv(master, "data/master.csv")
 writeLines(as.character(Sys.Date()), "data/download_date.txt")
 
 colSums(is.na(master))
-
-# відсоток вищоосвічених має збігатися з ths / total (очікується 0)
-master %>% filter(abs(educated_abroad_pct - educated_abroad_ths / total_abroad * 100) > 0.01) %>% nrow()
 
 # скільки країн у кожній групі
 master %>% distinct(geo, skupina) %>% count(skupina)
