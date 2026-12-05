@@ -1,0 +1,332 @@
+---
+title: "Únik mozgov: čo súvisí s odchodom mladých (20–34) za prácou do zahraničia?"
+author: "Tymofii Radibov, Yelyzaveta Shatan"
+lang: sk
+format:
+  dashboard:
+    embed-resources: true
+    theme: flatly
+    include-in-header:
+      text: |
+        <style>
+          /* Однаковий горизонтальний макет для всіх valuebox (і 4, і 5 в ряд) */
+          .bslib-value-box .card-body {
+            padding: 0.45rem 0.75rem !important;
+            display: flex !important;
+            align-items: center !important;
+          }
+          .bslib-value-box .value-box-grid {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: flex-start !important;
+            gap: 0.75rem !important;
+            width: 100% !important;
+            height: 100% !important;
+          }
+          .bslib-value-box .value-box-showcase {
+            flex: 0 0 2.2rem !important;
+            width: 2.2rem !important;
+            max-width: 2.2rem !important;
+            min-width: 0 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+          }
+          .bslib-value-box .value-box-area {
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+            padding: 0 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: center !important;
+          }
+
+          /* Компактніші шрифти, щоб 2 рядки тексту не обрізалися */
+          .bslib-value-box .value-box-title {
+            font-size: clamp(0.68rem, 0.85vw, 0.85rem) !important;
+            line-height: 1.15 !important;
+            margin-bottom: 0.2rem !important;
+          }
+          .bslib-value-box .value-box-value {
+            font-size: clamp(0.95rem, 1.45vw, 1.45rem) !important;
+            line-height: 1.15 !important;
+            margin-bottom: 0 !important;
+            overflow-wrap: anywhere;
+          }
+          .bslib-value-box .value-box-showcase .bi,
+          .bslib-value-box .value-box-showcase svg {
+            font-size: 1.6rem !important;
+            width: 1.6rem !important;
+            height: 1.6rem !important;
+          }
+
+          /* Решта карток дашборду */
+          .card-header { font-size: .9rem; line-height: 1.2; padding: .4rem .75rem; }
+          .card-body { padding: .35rem; }
+          .text-card .card-body { font-size: .82rem; line-height: 1.3; padding: .5rem .75rem; overflow: auto; }
+        </style>
+---
+
+```{r}
+#| label: setup
+#| include: false
+# Dashboard len číta uloženú snímku (data/dashboard_snimka.rds) — nič nesťahuje ani nepočíta modely
+library(tidyverse)   # dplyr, ggplot2, tidyr ...
+library(DT)          # interaktívne tabuľky
+library(scales)      # formátovanie osí
+
+snimka <- readRDS(file.path("data", "dashboard_snimka.rds"))   # relatívna cesta
+kpi <- snimka$kpi
+M   <- snimka$modely
+
+theme_set(theme_minimal(base_size = 13) + theme(legend.position = "bottom"))
+farby <- c("chudobnejšie" = "#d95f02", "bohatšie" = "#1b9e77")   # jednotné farby skupín
+
+# slovenské popisy faktorov
+popis <- c(mzda = "Čistá mzda", nezam_edu = "Nezamestnanosť vysokoškolákov",
+           dan = "Zdanenie práce", hdp = "HDP na obyvateľa",
+           crime_perception_pct = "Vnímaná kriminalita", poverty_risk_pct = "Riziko chudoby",
+           housing_burden_pct = "Záťaž nákladov na bývanie")
+
+# číslo so slovenskou desatinnou čiarkou
+sk <- function(x, d = 1) format(round(x, d), decimal.mark = ",", nsmall = d, trim = TRUE)
+```
+
+# Dáta
+
+## Row {height=14%}
+
+```{r}
+#| content: valuebox
+#| title: "Krajín v celom datasete"
+list(icon = "globe-europe-africa", color = "primary", value = kpi$n_krajin)
+```
+
+```{r}
+#| content: valuebox
+#| title: "Obdobie dát"
+list(icon = "calendar3", color = "info", value = paste0(kpi$rok_od, "–", kpi$rok_do))
+```
+
+```{r}
+#| content: valuebox
+#| title: "Pozorovaní (krajina × rok)"
+list(icon = "table", color = "secondary", value = kpi$n_riadkov)
+```
+
+```{r}
+#| content: valuebox
+#| title: "Krajín v modeloch (od 2014)"
+list(icon = "check2-circle", color = "success", value = kpi$n_model_krajin)
+```
+
+```{r}
+#| content: valuebox
+#| title: "Snímka dát z Eurostatu"
+list(icon = "cloud-download", color = "light",
+     value = if (is.na(snimka$datum)) "—" else format(as.Date(snimka$datum), "%d. %m. %Y"))
+```
+
+## Row {height=43%}
+
+```{r}
+#| title: "Emigrácia chudobnejších krajín skočila z mediánu cca 1,2 (2013) na 4,7 (2014) na 1 000 obyv. — zmena spôsobu evidencie, preto modelujeme od 2014"
+#| fig-width: 6.5
+#| fig-height: 3
+# všetky krajiny 2010–2024: tenké čiary = krajiny, hrubá čiara = medián skupiny
+ggplot(snimka$ts, aes(year, emig_real_rate_per1k, color = skupina)) +
+  geom_line(aes(group = geo), alpha = 0.3, show.legend = FALSE) +
+  stat_summary(fun = median, geom = "line", linewidth = 1.3, show.legend = FALSE) +
+  geom_vline(xintercept = 2013.5, linetype = "dashed") +
+  scale_color_manual(values = farby) +
+  scale_x_continuous(breaks = seq(2010, 2024, 4)) +
+  facet_wrap(~ skupina) +
+  labs(x = "Rok", y = "Emigranti 20–34 na 1 000 obyvateľov",
+       caption = "Prerušovaná čiara = zlom 2013/14; hrubá čiara = medián skupiny")
+```
+
+```{r}
+#| title: "Najviac mladých odchádza z Rumunska, Chorvátska a Bulharska (6–8 na 1 000); bohaté krajiny okrem Islandu majú menej než 1,3"
+#| fig-width: 6.5
+#| fig-height: 3
+# priemer 2014–2024 za krajinu; blednejšie stĺpce = krajina nie je v modeloch (chýbajú roky)
+snimka$krajiny %>%
+  mutate(country_name = fct_reorder(country_name, emig_real_rate_per1k, .desc = TRUE)) %>%
+  ggplot(aes(country_name, emig_real_rate_per1k, fill = skupina, alpha = v_modeli)) +
+  geom_col() +
+  scale_fill_manual(values = farby, name = "Skupina") +
+  scale_alpha_manual(values = c(`TRUE` = 1, `FALSE` = 0.45), name = "V modeloch",
+                     labels = c(`TRUE` = "áno", `FALSE` = "nie")) +
+  scale_x_discrete(guide = guide_axis(angle = 50)) +
+  labs(x = NULL, y = "Emigranti 20–34 na 1 000 obyv.\n(priemer 2014–2024)") +
+  theme(axis.text.x = element_text(size = 8.5))
+```
+
+## Row {height=43%}
+
+```{r}
+#| title: "V chudobnejších krajinách súvisí emigrácia najsilnejšie s nízkou mzdou a nízkym HDP (ρ ≈ −0,8); v bohatších s bývaním (ρ = −0,56, ťahajú ho DK a DE)"
+#| fig-width: 6.5
+#| fig-height: 3
+# Spearmanova korelácia faktorov s emigráciou, 2014–2024, podľa skupiny
+snimka$kor_skup %>%
+  mutate(faktor = factor(popis[faktor], levels = rev(unname(popis))),
+         skupina = factor(skupina, levels = c("chudobnejšie", "bohatšie"))) %>%
+  ggplot(aes(faktor, rho, fill = skupina)) +
+  geom_col(position = "dodge") +
+  geom_hline(yintercept = 0) +
+  coord_flip() +
+  scale_fill_manual(values = farby, name = "Skupina") +
+  labs(x = NULL, y = "Spearmanova korelácia s emigráciou (−1 až +1)")
+```
+
+```{r}
+#| title: "Krajiny podľa priemerov 2014–2024 (zoraďte kliknutím na stĺpec)"
+# tabuľka krajín: priemery za 2014–2024 (rolovateľná, aby sa zmestila do karty)
+snimka$krajiny %>%
+  transmute(Krajina = country_name, Skupina = skupina,
+            `Emigr. /1 000` = emig_real_rate_per1k,
+            `Mzda (PPS)` = mzda, `Daň (%)` = dan,
+            `Nezam. VŠ (%)` = nezam_edu,
+            `V modeloch` = if_else(v_modeli, "áno", "nie")) %>%
+  arrange(desc(`Emigr. /1 000`)) %>%
+  datatable(rownames = FALSE, class = "compact stripe", fillContainer = TRUE,
+            options = list(paging = FALSE, dom = "t", scrollY = "170px", scrollCollapse = TRUE)) %>%
+  formatRound(c("Emigr. /1 000", "Daň (%)", "Nezam. VŠ (%)"), digits = 1, dec.mark = ",") %>%
+  formatRound("Mzda (PPS)", digits = 0, dec.mark = ",", mark = " ")
+```
+
+# Modely a odporúčanie
+
+```{r}
+#| include: false
+# príprava výsledkov modelov (iba čítanie zo snímky)
+met <- bind_rows(
+  M$vsetky$metriky       %>% mutate(vzorka = "Všetky krajiny"),
+  M$bohatsie$metriky     %>% mutate(vzorka = "Bohatšie krajiny"),
+  M$chudobnejsie$metriky %>% mutate(vzorka = "Chudobnejšie krajiny"))
+
+najlepsi  <- M$vsetky$metriky %>% slice_min(rmse, n = 1)
+naiv_post <- M$vsetky$metriky %>% filter(model == "Naivný: posledná hodnota (2021)")
+lasso_all <- M$vsetky$metriky %>% filter(model == "LASSO")
+
+# predikcie na teste (všetky krajiny): tri modely vedľa seba
+modely_poradie <- c("Naivný: priemer", "Naivný: posledná hodnota (2021)", "Lineárna regresia", "LASSO")
+sc <- M$vsetky$predikcie %>%
+  left_join(snimka$skup, by = "geo") %>%
+  select(skupina, truth, all_of(modely_poradie[2:4])) %>%
+  pivot_longer(all_of(modely_poradie[2:4]), names_to = "model", values_to = "odhad") %>%
+  mutate(model = factor(model, levels = modely_poradie[2:4]),
+         skupina = factor(skupina, levels = c("bohatšie", "chudobnejšie")))
+
+# koeficienty a stabilita výberu (LASSO, 20 rôznych rozdelení do foldov)
+koef <- bind_rows(
+  M$vsetky$koef_lasso       %>% mutate(model = "Všetky krajiny"),
+  M$bohatsie$koef_lasso     %>% mutate(model = "bohatšie"),
+  M$chudobnejsie$koef_lasso %>% mutate(model = "chudobnejšie"))
+stab <- bind_rows(
+  M$vsetky$stabilita       %>% mutate(model = "všetky"),
+  M$bohatsie$stabilita     %>% mutate(model = "bohatšie"),
+  M$chudobnejsie$stabilita %>% mutate(model = "chudobnejšie"))
+koef_txt <- function(m, t) sk(koef$estimate[koef$model == m & koef$term == t], 2)
+```
+
+## Row {height=14%}
+
+```{r}
+#| content: valuebox
+#| title: "Najpresnejší odhad na teste (2022–2024)"
+list(icon = "trophy", color = "success",
+     value = ifelse(najlepsi$model == "Naivný: posledná hodnota (2021)", "Posledná hodnota", najlepsi$model))
+```
+
+```{r}
+#| content: valuebox
+#| title: "RMSE na teste: LASSO vs. naivný odhad"
+list(icon = "bullseye", color = "warning",
+     value = paste0(sk(lasso_all$rmse, 2), " vs. ", sk(naiv_post$rmse, 2)))
+```
+
+```{r}
+#| content: valuebox
+#| title: "Krajín v modeloch (chudobnejšie + bohatšie)"
+list(icon = "people", color = "secondary",
+     value = paste0(kpi$n_model_krajin, " (", kpi$n_chudobnejsie, " + ", kpi$n_bohatsie, ")"))
+```
+
+```{r}
+#| content: valuebox
+#| title: "Tréning / test"
+list(icon = "scissors", color = "light", value = "2014–21 / 2022–24")
+```
+
+## Row {height="51%"}
+
+```{r}
+#| title: "Naivný odhad kopíruje diagonálu (dokonalá predikcia); lineárna regresia aj LASSO sa od nej výrazne odchyľujú a predikujú aj záporné hodnoty"
+#| fig-width: 6.5
+#| fig-height: 3.3
+# skutočné vs. predikované na teste (2022–2024), všetky krajiny; čiarkovaná čiara = dokonalá predikcia
+ggplot(sc, aes(truth, odhad, color = skupina)) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed") +
+  geom_point(size = 2.2, alpha = 0.85) +
+  facet_wrap(~ model, labeller = label_wrap_gen(14)) +
+  scale_color_manual(values = farby, name = "Skupina") +
+  labs(x = "Skutočná hodnota (na 1 000 obyv.)", y = "Predikovaná hodnota (na 1 000 obyv.)")
+```
+
+```{r}
+#| title: "Čistá mzda je jediný faktor, ktorý LASSO drží stabilne (100 %) pri všetkých aj chudobnejších krajinách; u bohatších je stabilné len bývanie"
+#| fig-width: 6.5
+#| fig-height: 3.3
+# stabilita výberu premenných: v koľkých z 20 opakovaní mal faktor nenulový koeficient
+stab %>%
+  mutate(faktor = factor(popis[term], levels = rev(unname(popis[names(popis) %in% term]))),
+         kategoria = if_else(term %in% c("mzda", "nezam_edu", "dan"), "Ekonomické", "Kvalita života"),
+         model = factor(model, levels = c("všetky", "bohatšie", "chudobnejšie"),
+                        labels = c("Všetky krajiny", "Bohatšie", "Chudobnejšie"))) %>%
+  ggplot(aes(faktor, ponechana_v_pct, fill = kategoria)) +
+  geom_col() +
+  geom_text(aes(label = round(ponechana_v_pct)), hjust = -0.2, size = 3.2) +
+  coord_flip() +
+  facet_wrap(~ model) +
+  scale_fill_manual(values = c("Ekonomické" = "#3b75af", "Kvalita života" = "#d8672b"), name = NULL) +
+  scale_y_continuous(limits = c(0, 118), breaks = c(0, 50, 100)) +
+  labs(x = NULL, y = "Podiel opakovaní s nenulovým koeficientom (%)")
+```
+
+## Row {height="36%"}
+
+```{r}
+#| title: "Porovnanie modelov na teste 2022–2024: RMSE (MAE); tučne = najnižšie RMSE v riadku"
+#| width: 58%
+# široká tabuľka: riadok = vzorka, stĺpec = model, bunka = RMSE (MAE)
+met %>%
+  group_by(vzorka) %>%
+  mutate(bunka = paste0(sk(rmse, 2), " (", sk(mae, 2), ")"),
+         bunka = if_else(rmse == min(rmse), paste0("<b>", bunka, "</b>"), bunka)) %>%
+  ungroup() %>%
+  select(vzorka, model, bunka) %>%
+  pivot_wider(names_from = model, values_from = bunka, values_fill = "—") %>%
+  select(Vzorka = vzorka, all_of(modely_poradie)) %>%
+  arrange(factor(Vzorka, levels = c("Všetky krajiny", "Bohatšie krajiny", "Chudobnejšie krajiny"))) %>%
+  datatable(rownames = FALSE, escape = FALSE, class = "compact stripe", fillContainer = TRUE,
+            options = list(paging = FALSE, dom = "t", ordering = FALSE,
+                           columnDefs = list(list(className = "dt-center", targets = 1:4))))
+```
+
+::: {.card .text-card title="Hypotézy a odporúčanie" width="42%"}
+**H1 — čiastočne potvrdená.** Nižšia mzda súvisí s vyššou emigráciou, silnejšie v chudobnejších krajinách (koef. `{r} koef_txt("chudobnejšie", "mzda")`). Nezamestnanosť sa nepotvrdila (opačné znamienko, LASSO ju vylučuje).
+
+**H2 — potvrdená, s výhradou.** Faktory sa líšia: chudobnejšie = mzda + dane, bohatšie = len bývanie. Že v bohatších rozhodujú dane skôr než mzda, sa nepotvrdilo. (Len 7–8 krajín v skupine.)
+
+**Odporúčanie:** opatrenia na mzdy mladých cieliť na chudobnejšie krajiny. Prognóza: nič neporazilo naivný odhad, ide o asociácie, nie príčinnosť.
+:::
+
+
+
+
+
