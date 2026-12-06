@@ -40,7 +40,7 @@ Analýza je určená Európskej migračnej sieti (EMN), ktorá sa zaoberá otáz
 ## Teoretické východiská
 
 | Teória / Model | Hlavná myšlienka v kontexte migrácie mladých |
-|:-----------------------------------|:-----------------------------------|
+|:---|:---|
 | **Teória „push–pull“** (Lee, 1966) | Ľudia odchádzajú, keď ich „vytláčajú“ nepriaznivé podmienky doma (nízke mzdy, nezamestnanosť, riziko chudoby) a zároveň ich „priťahujú“ lepšie podmienky v cieľovej krajine. |
 | **Migrácia ako investícia do ľudského kapitálu** (Sjaastad, 1962) | Mladší a vzdelanejší ľudia majú dlhší horizont na zhodnotenie vyššieho príjmu v zahraničí, preto sú k migrácii náchylnejší. |
 | **Tieboutov model** (1956) | Ľudia „hlasujú nohami“: vyberajú si krajinu podľa kombinácie daní, nákladov na život a verejných služieb. Vyššie zdanenie práce alebo horšia dostupnosť bývania môžu zvyšovať odchod mobilných mladých ľudí. |
@@ -50,7 +50,7 @@ Analýza je určená Európskej migračnej sieti (EMN), ktorá sa zaoberá otáz
 ## Hypotézy
 
 | Označenie | Hypotéza |
-|:-----------------------------------|:-----------------------------------|
+|:---|:---|
 | **H1** | Výška mzdy a miera nezamestnanosti majú štatisticky významný vplyv na celkovú mieru emigrácie bez ohľadu na úroveň ekonomického rozvoja krajiny. |
 | **H2** | Faktory ovplyvňujúce mieru emigrácie sa významne líšia medzi bohatšími a chudobnejšími krajinami. |
 
@@ -611,7 +611,7 @@ saveRDS(res, file.path("data", "dashboard_snimka.rds"))
 ### Rozdelenie práce
 
 | Člen | Vedie časti | Podieľa sa na | Commity (počet) |
-|:-----------------|:-----------------|:-----------------|:-----------------:|
+|:---|:---|:---|:--:|
 | Tymofii Radibov | Zber a čistenie dát, EDA | Modelovanie, dokumentácia | 18 |
 | Yelyzaveta Shatan | Modelovanie, dashboard | EDA, vizualizácie | 16 |
 
@@ -620,7 +620,7 @@ saveRDS(res, file.path("data", "dashboard_snimka.rds"))
 ## Prehľad hypotéz
 
 | Označenie | Hypotéza | Záver |
-|------------------------|------------------------|------------------------|
+|----|----|----|
 | **H1** | Výška mzdy a miera nezamestnanosti majú významný vplyv na emigráciu bez ohľadu na rozvoj krajiny. | **Čiastočne potvrdená** |
 | **H2** | Faktory ovplyvňujúce emigráciu sa významne líšia medzi bohatšími a chudobnejšími krajinami. | **Potvrdená s výhradami** |
 
@@ -657,3 +657,5 @@ Stabilita ukazuje, v koľkých percentách prípadov (z 20 opakovaní) LASSO pon
 - **Politika v chudobnejších krajinách:** Dáta jasne podporujú zvyšovanie čistých miezd a znižovanie daňovo-odvodového zaťaženia práce mladých.
 - **Politika v bohatších krajinách:** Samotné zvyšovanie miezd odchod výraznejšie nezastaví. Na pochopenie migrácie treba skúmať iné faktory (napr. dostupnosť bývania, kariérne príležitosti).
 - **Obmedzenia dát:** Pracovali sme s 15 krajinami v období 2014 – 2024 (pre zmenu metodiky dát v roku 2014). Ide o štatistické súvislosti medzi krajinami, nie o priamy dôkaz príčiny a následku.
+
+## GitHub https://github.com/lisssavetta/brain-drain-eu
