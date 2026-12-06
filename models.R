@@ -47,6 +47,12 @@ modeluj <- function(df, nazov) {
                           grid = mriezka, metrics = metriky)
   fit_lasso <- finalize_workflow(wf_lasso, select_best(lasso_tune, metric = "rmse")) %>% fit(train)
   
+  # odhady na teste (pre dashboard)
+  odhady <- tibble(geo = test$geo, truth = test$emig_real_rate_per1k,
+                   `Naivný: posledná hodnota (2021)` = test$odhad_posledna,
+                   `Lineárna regresia` = predict(fit_lm, test)$.pred,
+                   LASSO = predict(fit_lasso, test)$.pred)
+  
   # hodnotenie na testovacej vzorke
   vysledky <- list("Naivný: priemer"                 = naiv_priemer,
                    "Naivný: posledná hodnota (2021)" = test$odhad_posledna,
@@ -68,6 +74,7 @@ modeluj <- function(df, nazov) {
     arrange(desc(ponechana_pct))
   
   list(vysledky = vysledky, lm = tidy(fit_lm), lasso = filter(tidy(fit_lasso), estimate != 0),
+       lasso_all = tidy(fit_lasso), odhady = odhady,
        stabilita = stab, graf = autoplot(lasso_tune) + ggtitle(nazov))
 }
 
@@ -83,3 +90,8 @@ bind_rows(map(res, "vysledky"), .id = "skupina")     # chyby na teste (RMSE, MAE
 bind_rows(map(res, "lasso"), .id = "skupina")        # nenulové koeficienty LASSO
 bind_rows(map(res, "stabilita"), .id = "skupina")    # ako často LASSO ponechá premennú
 res[["všetky"]]$lm                                   # koeficienty regresie (smer vplyvu)
+
+
+# 5. Uloženie výsledkov pre dashboard
+dir.create("data", showWarnings = FALSE)
+saveRDS(res, file.path("data", "dashboard_snimka.rds"))
