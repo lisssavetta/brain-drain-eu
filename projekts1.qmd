@@ -544,6 +544,11 @@ modeluj <- function(df, nazov) {
   lasso_tune <- tune_grid(wf_lasso, group_vfold_cv(train, group = geo, v = 5),
                           grid = mriezka, metrics = metriky)
   fit_lasso <- finalize_workflow(wf_lasso, select_best(lasso_tune, metric = "rmse")) %>% fit(train)
+  # odhady na teste (pre dashboard)
+  odhady <- tibble(geo = test$geo, truth = test$emig_real_rate_per1k,
+                   `Naivný: posledná hodnota (2021)` = test$odhad_posledna,
+                   `Lineárna regresia` = predict(fit_lm, test)$.pred,
+                   LASSO = predict(fit_lasso, test)$.pred)
   
   # hodnotenie na testovacej vzorke
   vysledky <- list("Naivný: priemer"                 = naiv_priemer,
@@ -566,8 +571,11 @@ modeluj <- function(df, nazov) {
     arrange(desc(ponechana_pct))
   
   list(vysledky = vysledky, lm = tidy(fit_lm), lasso = filter(tidy(fit_lasso), estimate != 0),
+       lasso_all = tidy(fit_lasso), odhady = odhady,
        stabilita = stab, graf = autoplot(lasso_tune) + ggtitle(nazov))
 }
+
+
 
 ```
 

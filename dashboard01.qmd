@@ -149,7 +149,7 @@ sk <- function(x, d = 1) format(round(x, d), decimal.mark = ",", nsmall = d, tri
 
 # Dáta
 
-## Row {height=14%}
+## Row {height="14%"}
 
 ```{r}
 #| content: valuebox
@@ -182,7 +182,7 @@ list(icon = "cloud-download", color = "light",
      value = if (is.na(snimka$datum)) "—" else format(as.Date(snimka$datum), "%d. %m. %Y"))
 ```
 
-## Row {height=43%}
+## Row {height="43%"}
 
 ```{r}
 #| title: "Zlom v roku 2014: emigrácia chudobnejších krajín vyskočila"
@@ -217,7 +217,7 @@ snimka$krajiny %>%
   theme(axis.text.x = element_text(size = 8.5))
 ```
 
-## Row {height=43%}
+## Row {height="43%"}
 
 ```{r}
 #| title: "Mzda a HDP súvisia s emigráciou najviac v chudobnejších krajinách"
@@ -286,7 +286,7 @@ stab <- bind_rows(
 koef_txt <- function(m, t) sk(koef$estimate[koef$model == m & koef$term == t], 2)
 ```
 
-## Row {height=14%}
+## Row {height="14%"}
 
 ```{r}
 #| content: valuebox
@@ -377,8 +377,3 @@ met %>%
 
 **Odporúčanie:** opatrenia na mzdy mladých cieliť na chudobnejšie krajiny. Prognóza: nič neporazilo naivný odhad, ide o asociácie, nie príčinnosť.
 :::
-
-
-
-
-
