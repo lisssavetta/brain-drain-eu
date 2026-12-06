@@ -604,3 +604,38 @@ res[["všetky"]]$lm                                   # koeficienty regresie (sm
 |:---|:---|:---|:--:|
 | Tymofii Radibov | Zber a čistenie dát, EDA | Modelovanie, dokumentácia | 18 |
 | Yelyzaveta Shatan | Modelovanie, dashboard | EDA, vizualizácie | 16 |
+
+## Záver: výsledky modelovania a overenie hypotéz
+
+### 1. Hodnotenie presnosti predikčných modelov (testovacia vzorka 2022 – 2024)
+
+Porovnanie štyroch prístupov na testovacích údajoch z rokov 2022 – 2024 ukázalo výrazné rozdiely v predikčnej presnosti aj v správaní modelov medzi skupinami krajín:
+
+- **Vysoká zotrvačnosť emigrácie:** Vo všetkých troch vzorkách dosiahol najnižšiu chybu predikcie **naivný model poslednej známej hodnoty z roku 2021** (`RMSE = 0,58` pre všetky krajiny spolu; `0,10` pre bohatšie a `0,84` pre chudobnejšie krajiny). Potvrdzuje to silnú časovú zotrvačnosť migračných tokov — krajiny s vysokým odchodom mladých ľudí v minulosti si túto tendenciu udržiavajú aj v nasledujúcich rokoch. Naivný model však len kopíruje minulosť a nevysvetľuje príčiny javu.
+- **Prínos LASSO regresie pri vysvetľovaní príčin:** Medzi vysvetľujúcimi modelmi bola celkovo najúspešnejšia **LASSO regresia** (`RMSE = 1,24`, `MAE = 0,89`), ktorá prekonala klasickú lineárnu regresiu (`RMSE = 1,45`) aj naivný priemer (`2,02`). Najvýraznejší prínos sa prejavil v **chudobnejších krajinách**, kde LASSO znížilo chybu `RMSE` takmer na polovicu oproti lineárnej regresii (z `2,33` na `1,17`), pretože regularizácia úspešne eliminovala preučenie na vzájomne korelovaných ekonomických ukazovateľoch.
+- **Nízka variabilita v bohatších krajinách:** V skupine bohatších krajín sa miera emigrácie mení len minimálne, preto tam všetky modely dosahujú veľmi nízke odchýlky (`RMSE` od `0,10` do `0,34`).
+
+------------------------------------------------------------------------
+
+### 2. Stabilita výberu premenných a kľúčové faktory (20 opakovaní CV)
+
+Analýza podielu opakovaní, v ktorých LASSO ponechalo premennú s nenulovým koeficientom, potvrdila zásadne odlišnú štruktúru motivácií k odchodu:
+
+- **Celkový súbor (všetky krajiny):** Jediným 100 % stabilným faktorom je **čistá mzda v PPS (`mzda`)** s výrazným záporným vplyvom (priemerný koeficient `-1,72`), zatiaľ čo ostatné ukazovatele majú stabilitu len 5 – 10 %, keďže ich vysvetľujúca sila je už z veľkej časti obsiahnutá v samotnej úrovni miezd.
+- **Chudobnejšie krajiny (`chudobnejšie`):** Dominujú tvrdé ekonomické *push-faktory* — **čistá mzda** (`100 %` stabilita, koeficient `-1,40`) a **daňové zaťaženie práce** (`70 %` stabilita, koeficient `+0,35`). Mladých ľudí vyháňa kombinácia nízkych čistých príjmov a vysokého zdanenia práce.
+- **Bohatšie krajiny (`bohatšie`):** Vplyv čistej mzdy stráca rozhodujúcu silu (stabilita klesla na `35 %`) a do popredia vystupujú kvalitatívne a štrukturálne podmienky — ako jediný `100 %` stabilný faktor sa ukázalo **zaťaženie nákladmi na bývanie**, nasledované **nezamestnanosťou vysokoškolákov** (`70 %`) a **daňovým zaťažením** (`70 %`).
+
+------------------------------------------------------------------------
+
+### 3. Overenie hypotéz
+
+- **Hypotéza H1 (čiastočne potvrdená):** Predpoklad, že horšie ekonomické podmienky zvyšujú emigráciu mladých najmä v menej rozvinutých krajinách, sa potvrdil pri **čistej mzde** (100 % stabilný faktor s koeficientom `-1,55` v chudobnejších krajinách). Naopak, vplyv **nezamestnanosti** sa nepotvrdil — v regresii vykazovala opačné znamienko (v dôsledku poklesu nezamestnanosti po masívnom odchode pracovnej sily v strednej a východnej Európe) a LASSO ju z modelu vylúčilo.
+- **Hypotéza H2 (potvrdená s výhradou):** Potvrdilo sa, že motívy odchodu sa medzi skupinami krajín zásadne líšia (v chudobnejších rozhoduje mzda a dane, v bohatších skôr náklady na bývanie a uplatnenie vzdelaných). Časť predpokladu, že v bohatších krajinách rozhodujú primárne dane namiesto mzdy, sa však nepotvrdila naplno (dane dosiahli 70 % stabilitu, zatiaľ čo bývanie 100 %). Hlavnou metodologickou limitáciou tohto rozdelenia je menší počet krajín v jednotlivých podskupinách (7 chudobnejších a 8 bohatších krajín).
+
+------------------------------------------------------------------------
+
+### 4. Odporúčania pre migračnú politiku (EMN)
+
+- **Cielená mzdová podpora:** Opatrenia zamerané na zvyšovanie čistých príjmov a znižovanie odvodového zaťaženia mladých ľudí majú vysoký zmysel predovšetkým v **chudobnejších krajinách EÚ**, kde sú mzdy hlavným motorom emigrácie.
+- **Dostupnosť bývania a uplatnenie absolventov:** V **bohatších členských štátoch** plošné zvyšovanie miezd odchod mladých výraznejšie neovplyvní; kľúčové je zamerať sa na **dostupnosť bývania** a kvalitné pracovné uplatnenie pre absolventov vysokých škôl.
+- **Rozlíšenie predikcie a kauzality:** Pri tvorbe politík nemožno vychádzať z naivných prognóz založených na minulých hodnotách — hoci presne predpovedajú krátkodobý vývoj (vďaka zotrvačnosti), neodhalia štrukturálne príčiny odchodu mladých ľudí.

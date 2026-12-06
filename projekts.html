@@ -2253,6 +2253,13 @@ vertical-align: -.125em;
   <ul class="collapse">
   <li><a href="#rozdelenie-práce" id="toc-rozdelenie-práce" class="nav-link" data-scroll-target="#rozdelenie-práce"><span class="header-section-number">3.5.1</span> Rozdelenie práce</a></li>
   </ul></li>
+  <li><a href="#záver-výsledky-modelovania-a-overenie-hypotéz" id="toc-záver-výsledky-modelovania-a-overenie-hypotéz" class="nav-link" data-scroll-target="#záver-výsledky-modelovania-a-overenie-hypotéz"><span class="header-section-number">3.6</span> Záver: výsledky modelovania a overenie hypotéz</a>
+  <ul class="collapse">
+  <li><a href="#hodnotenie-presnosti-predikčných-modelov-testovacia-vzorka-2022-2024" id="toc-hodnotenie-presnosti-predikčných-modelov-testovacia-vzorka-2022-2024" class="nav-link" data-scroll-target="#hodnotenie-presnosti-predikčných-modelov-testovacia-vzorka-2022-2024"><span class="header-section-number">3.6.1</span> 1. Hodnotenie presnosti predikčných modelov (testovacia vzorka 2022 – 2024)</a></li>
+  <li><a href="#stabilita-výberu-premenných-a-kľúčové-faktory-20-opakovaní-cv" id="toc-stabilita-výberu-premenných-a-kľúčové-faktory-20-opakovaní-cv" class="nav-link" data-scroll-target="#stabilita-výberu-premenných-a-kľúčové-faktory-20-opakovaní-cv"><span class="header-section-number">3.6.2</span> 2. Stabilita výberu premenných a kľúčové faktory (20 opakovaní CV)</a></li>
+  <li><a href="#overenie-hypotéz" id="toc-overenie-hypotéz" class="nav-link" data-scroll-target="#overenie-hypotéz"><span class="header-section-number">3.6.3</span> 3. Overenie hypotéz</a></li>
+  <li><a href="#odporúčania-pre-migračnú-politiku-emn" id="toc-odporúčania-pre-migračnú-politiku-emn" class="nav-link" data-scroll-target="#odporúčania-pre-migračnú-politiku-emn"><span class="header-section-number">3.6.4</span> 4. Odporúčania pre migračnú politiku (EMN)</a></li>
+  </ul></li>
   </ul></li>
   </ul>
 </nav>
@@ -3242,6 +3249,45 @@ chudobnejšie : krajiny 7 | tréning 56 | test 21 </code></pre>
 </tr>
 </tbody>
 </table>
+</section>
+</section>
+<section id="záver-výsledky-modelovania-a-overenie-hypotéz" class="level2" data-number="3.6">
+<h2 data-number="3.6" class="anchored" data-anchor-id="záver-výsledky-modelovania-a-overenie-hypotéz"><span class="header-section-number">3.6</span> Záver: výsledky modelovania a overenie hypotéz</h2>
+<section id="hodnotenie-presnosti-predikčných-modelov-testovacia-vzorka-2022-2024" class="level3" data-number="3.6.1">
+<h3 data-number="3.6.1" class="anchored" data-anchor-id="hodnotenie-presnosti-predikčných-modelov-testovacia-vzorka-2022-2024"><span class="header-section-number">3.6.1</span> 1. Hodnotenie presnosti predikčných modelov (testovacia vzorka 2022 – 2024)</h3>
+<p>Porovnanie štyroch prístupov na testovacích údajoch z rokov 2022 – 2024 ukázalo výrazné rozdiely v predikčnej presnosti aj v správaní modelov medzi skupinami krajín:</p>
+<ul>
+<li><strong>Vysoká zotrvačnosť emigrácie:</strong> Vo všetkých troch vzorkách dosiahol najnižšiu chybu predikcie <strong>naivný model poslednej známej hodnoty z roku 2021</strong> (<code>RMSE = 0,58</code> pre všetky krajiny spolu; <code>0,10</code> pre bohatšie a <code>0,84</code> pre chudobnejšie krajiny). Potvrdzuje to silnú časovú zotrvačnosť migračných tokov — krajiny s vysokým odchodom mladých ľudí v minulosti si túto tendenciu udržiavajú aj v nasledujúcich rokoch. Naivný model však len kopíruje minulosť a nevysvetľuje príčiny javu.</li>
+<li><strong>Prínos LASSO regresie pri vysvetľovaní príčin:</strong> Medzi vysvetľujúcimi modelmi bola celkovo najúspešnejšia <strong>LASSO regresia</strong> (<code>RMSE = 1,24</code>, <code>MAE = 0,89</code>), ktorá prekonala klasickú lineárnu regresiu (<code>RMSE = 1,45</code>) aj naivný priemer (<code>2,02</code>). Najvýraznejší prínos sa prejavil v <strong>chudobnejších krajinách</strong>, kde LASSO znížilo chybu <code>RMSE</code> takmer na polovicu oproti lineárnej regresii (z <code>2,33</code> na <code>1,17</code>), pretože regularizácia úspešne eliminovala preučenie na vzájomne korelovaných ekonomických ukazovateľoch.</li>
+<li><strong>Nízka variabilita v bohatších krajinách:</strong> V skupine bohatších krajín sa miera emigrácie mení len minimálne, preto tam všetky modely dosahujú veľmi nízke odchýlky (<code>RMSE</code> od <code>0,10</code> do <code>0,34</code>).</li>
+</ul>
+<hr>
+</section>
+<section id="stabilita-výberu-premenných-a-kľúčové-faktory-20-opakovaní-cv" class="level3" data-number="3.6.2">
+<h3 data-number="3.6.2" class="anchored" data-anchor-id="stabilita-výberu-premenných-a-kľúčové-faktory-20-opakovaní-cv"><span class="header-section-number">3.6.2</span> 2. Stabilita výberu premenných a kľúčové faktory (20 opakovaní CV)</h3>
+<p>Analýza podielu opakovaní, v ktorých LASSO ponechalo premennú s nenulovým koeficientom, potvrdila zásadne odlišnú štruktúru motivácií k odchodu:</p>
+<ul>
+<li><strong>Celkový súbor (všetky krajiny):</strong> Jediným 100 % stabilným faktorom je <strong>čistá mzda v PPS (<code>mzda</code>)</strong> s výrazným záporným vplyvom (priemerný koeficient <code>-1,72</code>), zatiaľ čo ostatné ukazovatele majú stabilitu len 5 – 10 %, keďže ich vysvetľujúca sila je už z veľkej časti obsiahnutá v samotnej úrovni miezd.</li>
+<li><strong>Chudobnejšie krajiny (<code>chudobnejšie</code>):</strong> Dominujú tvrdé ekonomické <em>push-faktory</em> — <strong>čistá mzda</strong> (<code>100 %</code> stabilita, koeficient <code>-1,40</code>) a <strong>daňové zaťaženie práce</strong> (<code>70 %</code> stabilita, koeficient <code>+0,35</code>). Mladých ľudí vyháňa kombinácia nízkych čistých príjmov a vysokého zdanenia práce.</li>
+<li><strong>Bohatšie krajiny (<code>bohatšie</code>):</strong> Vplyv čistej mzdy stráca rozhodujúcu silu (stabilita klesla na <code>35 %</code>) a do popredia vystupujú kvalitatívne a štrukturálne podmienky — ako jediný <code>100 %</code> stabilný faktor sa ukázalo <strong>zaťaženie nákladmi na bývanie</strong>, nasledované <strong>nezamestnanosťou vysokoškolákov</strong> (<code>70 %</code>) a <strong>daňovým zaťažením</strong> (<code>70 %</code>).</li>
+</ul>
+<hr>
+</section>
+<section id="overenie-hypotéz" class="level3" data-number="3.6.3">
+<h3 data-number="3.6.3" class="anchored" data-anchor-id="overenie-hypotéz"><span class="header-section-number">3.6.3</span> 3. Overenie hypotéz</h3>
+<ul>
+<li><strong>Hypotéza H1 (čiastočne potvrdená):</strong> Predpoklad, že horšie ekonomické podmienky zvyšujú emigráciu mladých najmä v menej rozvinutých krajinách, sa potvrdil pri <strong>čistej mzde</strong> (100 % stabilný faktor s koeficientom <code>-1,55</code> v chudobnejších krajinách). Naopak, vplyv <strong>nezamestnanosti</strong> sa nepotvrdil — v regresii vykazovala opačné znamienko (v dôsledku poklesu nezamestnanosti po masívnom odchode pracovnej sily v strednej a východnej Európe) a LASSO ju z modelu vylúčilo.</li>
+<li><strong>Hypotéza H2 (potvrdená s výhradou):</strong> Potvrdilo sa, že motívy odchodu sa medzi skupinami krajín zásadne líšia (v chudobnejších rozhoduje mzda a dane, v bohatších skôr náklady na bývanie a uplatnenie vzdelaných). Časť predpokladu, že v bohatších krajinách rozhodujú primárne dane namiesto mzdy, sa však nepotvrdila naplno (dane dosiahli 70 % stabilitu, zatiaľ čo bývanie 100 %). Hlavnou metodologickou limitáciou tohto rozdelenia je menší počet krajín v jednotlivých podskupinách (7 chudobnejších a 8 bohatších krajín).</li>
+</ul>
+<hr>
+</section>
+<section id="odporúčania-pre-migračnú-politiku-emn" class="level3" data-number="3.6.4">
+<h3 data-number="3.6.4" class="anchored" data-anchor-id="odporúčania-pre-migračnú-politiku-emn"><span class="header-section-number">3.6.4</span> 4. Odporúčania pre migračnú politiku (EMN)</h3>
+<ul>
+<li><strong>Cielená mzdová podpora:</strong> Opatrenia zamerané na zvyšovanie čistých príjmov a znižovanie odvodového zaťaženia mladých ľudí majú vysoký zmysel predovšetkým v <strong>chudobnejších krajinách EÚ</strong>, kde sú mzdy hlavným motorom emigrácie.</li>
+<li><strong>Dostupnosť bývania a uplatnenie absolventov:</strong> V <strong>bohatších členských štátoch</strong> plošné zvyšovanie miezd odchod mladých výraznejšie neovplyvní; kľúčové je zamerať sa na <strong>dostupnosť bývania</strong> a kvalitné pracovné uplatnenie pre absolventov vysokých škôl.</li>
+<li><strong>Rozlíšenie predikcie a kauzality:</strong> Pri tvorbe politík nemožno vychádzať z naivných prognóz založených na minulých hodnotách — hoci presne predpovedajú krátkodobý vývoj (vďaka zotrvačnosti), neodhalia štrukturálne príčiny odchodu mladých ľudí.</li>
+</ul>
 </section>
 </section>
 </section>
