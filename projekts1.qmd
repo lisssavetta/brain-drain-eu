@@ -19,11 +19,13 @@ execute:
   echo: true
   warning: false
   message: false
+editor_options: 
+  chunk_output_type: inline
 ---
 
 # Úvod {.unnumbered}
 
-Tento dokument spája tri skripty projektu do jedného reportu: sťahovanie a čistenie dát z Eurostat API, prieskumnú analýzu (EDA) a modely (dva naivné modely, lineárna regresia a LASSO pre všetky krajiny spolu aj pre bohatšie a chudobnejšie krajiny samostatne). Pred každým blokom kódu je krátky komentár, čo blok robí.
+Tento dokument spája tri skripty projektu do jedného reportu: sťahovanie a čistenie dát z Eurostat API, prieskumnú analýzu (EDA) a modely (naivné modely, lineárna regresia a LASSO pre všetky krajiny spolu aj pre bohatšie a chudobnejšie krajiny samostatne). Pred každým blokom kódu je krátky komentár, čo blok robí.
 
 ## Úvod a cieľ analýzy
 
@@ -38,7 +40,7 @@ Analýza je určená Európskej migračnej sieti (EMN), ktorá sa zaoberá otáz
 ## Teoretické východiská
 
 | Teória / Model | Hlavná myšlienka v kontexte migrácie mladých |
-|:---|:---|
+|:-----------------------------------|:-----------------------------------|
 | **Teória „push–pull“** (Lee, 1966) | Ľudia odchádzajú, keď ich „vytláčajú“ nepriaznivé podmienky doma (nízke mzdy, nezamestnanosť, riziko chudoby) a zároveň ich „priťahujú“ lepšie podmienky v cieľovej krajine. |
 | **Migrácia ako investícia do ľudského kapitálu** (Sjaastad, 1962) | Mladší a vzdelanejší ľudia majú dlhší horizont na zhodnotenie vyššieho príjmu v zahraničí, preto sú k migrácii náchylnejší. |
 | **Tieboutov model** (1956) | Ľudia „hlasujú nohami“: vyberajú si krajinu podľa kombinácie daní, nákladov na život a verejných služieb. Vyššie zdanenie práce alebo horšia dostupnosť bývania môžu zvyšovať odchod mobilných mladých ľudí. |
@@ -48,7 +50,7 @@ Analýza je určená Európskej migračnej sieti (EMN), ktorá sa zaoberá otáz
 ## Hypotézy
 
 | Označenie | Hypotéza |
-|:---|:---|
+|:-----------------------------------|:-----------------------------------|
 | **H1** | Výška mzdy a miera nezamestnanosti majú štatisticky významný vplyv na celkovú mieru emigrácie bez ohľadu na úroveň ekonomického rozvoja krajiny. |
 | **H2** | Faktory ovplyvňujúce mieru emigrácie sa významne líšia medzi bohatšími a chudobnejšími krajinami. |
 
@@ -61,7 +63,7 @@ Dáta pochádzajú z Eurostat API (balík `eurostat`). Jeden riadok výslednej t
 Načítame balíky na sťahovanie a spracovanie dát (`eurostat`, `dplyr`, `tidyr`, `readr`) a vytvoríme priečinok `data`, do ktorého sa uložia výstupy.
 
 ```{r}
-#| eval: false
+
 library(eurostat)
 library(dplyr)
 library(tidyr)
@@ -122,8 +124,6 @@ emi_real <- get_eurostat("migr_imm1ctz", time_format = "num") %>%
 
 ```{r}
 #| eval: false
-
-
 # Výber vekových kategórií:
 # - emigranti (20–34 r.): hlavná veková skupina mladých odborníkov ("únik mozgov")
 # - nezamestnanosť mladých, nezam (15–24 r.): oficiálny indikátor EÚ pre štart kariéry
@@ -161,12 +161,14 @@ Všetky tabuľky spojíme podľa kľúča `geo` a `year` a ponecháme roky 2010�
 raw <- Reduce(function(a, b) left_join(a, b, by = c("geo", "year")),
               list(emi, emi_real, pop, mzda, nezam_edu, dan, hdp, kriminalita, chudoba, byvanie)) %>%
   filter(year %in% 2010:2024) 
+write_csv(raw, file.path("data", "raw.csv"))
 ```
 
-Základné štatistiky sirových dát: rozmer tabuľky, počet krajín, obdobie, počet chýbajúcich hodnôt, duplicity kľúča (`geo` + `year`) a typy stĺpcov.
+Základné štatistiky dát: rozmer tabuľky, počet krajín, obdobie, počet chýbajúcich hodnôt, duplicity kľúča (`geo` + `year`) a typy stĺpcov.
 
 ```{r}
-#| eval: false
+raw <- read_csv(file.path("data", "raw.csv"), show_col_types = FALSE)
+
 dim(raw)
 n_distinct(raw$geo)
 range(raw$year)
@@ -601,7 +603,7 @@ saveRDS(res, file.path("data", "dashboard_snimka.rds"))
 ### Rozdelenie práce
 
 | Člen | Vedie časti | Podieľa sa na | Commity (počet) |
-|:---|:---|:---|:--:|
+|:-----------------|:-----------------|:-----------------|:-----------------:|
 | Tymofii Radibov | Zber a čistenie dát, EDA | Modelovanie, dokumentácia | 18 |
 | Yelyzaveta Shatan | Modelovanie, dashboard | EDA, vizualizácie | 16 |
 
@@ -610,7 +612,7 @@ saveRDS(res, file.path("data", "dashboard_snimka.rds"))
 ## Prehľad hypotéz
 
 | Označenie | Hypotéza | Záver |
-|----|----|----|
+|------------------------|------------------------|------------------------|
 | **H1** | Výška mzdy a miera nezamestnanosti majú významný vplyv na emigráciu bez ohľadu na rozvoj krajiny. | **Čiastočne potvrdená** |
 | **H2** | Faktory ovplyvňujúce emigráciu sa významne líšia medzi bohatšími a chudobnejšími krajinami. | **Potvrdená s výhradami** |
 
