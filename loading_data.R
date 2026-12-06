@@ -60,7 +60,6 @@ byvanie     <- get_var("ilc_lvho07a", rskpovth == "TOTAL", age == "TOTAL", sex =
 raw <- Reduce(function(a, b) left_join(a, b, by = c("geo", "year")),
               list(emi, emi_real, pop, mzda, nezam_edu, dan, hdp, kriminalita, chudoba, byvanie)) %>%
   filter(year %in% 2010:2024) 
-
 # A. ZÁKLADNÉ ŠTATISTIKY
 dim(raw)
 n_distinct(raw$geo)

@@ -2253,13 +2253,14 @@ vertical-align: -.125em;
   <ul class="collapse">
   <li><a href="#rozdelenie-práce" id="toc-rozdelenie-práce" class="nav-link" data-scroll-target="#rozdelenie-práce"><span class="header-section-number">3.5.1</span> Rozdelenie práce</a></li>
   </ul></li>
-  <li><a href="#záver-výsledky-modelovania-a-overenie-hypotéz" id="toc-záver-výsledky-modelovania-a-overenie-hypotéz" class="nav-link" data-scroll-target="#záver-výsledky-modelovania-a-overenie-hypotéz"><span class="header-section-number">3.6</span> Záver: výsledky modelovania a overenie hypotéz</a>
-  <ul class="collapse">
-  <li><a href="#hodnotenie-presnosti-predikčných-modelov-testovacia-vzorka-2022-2024" id="toc-hodnotenie-presnosti-predikčných-modelov-testovacia-vzorka-2022-2024" class="nav-link" data-scroll-target="#hodnotenie-presnosti-predikčných-modelov-testovacia-vzorka-2022-2024"><span class="header-section-number">3.6.1</span> 1. Hodnotenie presnosti predikčných modelov (testovacia vzorka 2022 – 2024)</a></li>
-  <li><a href="#stabilita-výberu-premenných-a-kľúčové-faktory-20-opakovaní-cv" id="toc-stabilita-výberu-premenných-a-kľúčové-faktory-20-opakovaní-cv" class="nav-link" data-scroll-target="#stabilita-výberu-premenných-a-kľúčové-faktory-20-opakovaní-cv"><span class="header-section-number">3.6.2</span> 2. Stabilita výberu premenných a kľúčové faktory (20 opakovaní CV)</a></li>
-  <li><a href="#overenie-hypotéz" id="toc-overenie-hypotéz" class="nav-link" data-scroll-target="#overenie-hypotéz"><span class="header-section-number">3.6.3</span> 3. Overenie hypotéz</a></li>
-  <li><a href="#odporúčania-pre-migračnú-politiku-emn" id="toc-odporúčania-pre-migračnú-politiku-emn" class="nav-link" data-scroll-target="#odporúčania-pre-migračnú-politiku-emn"><span class="header-section-number">3.6.4</span> 4. Odporúčania pre migračnú politiku (EMN)</a></li>
   </ul></li>
+  <li><a href="#záver-výsledky-modelovania-a-overenie-hypotéz" id="toc-záver-výsledky-modelovania-a-overenie-hypotéz" class="nav-link" data-scroll-target="#záver-výsledky-modelovania-a-overenie-hypotéz"><span class="header-section-number">4</span> Záver: výsledky modelovania a overenie hypotéz</a>
+  <ul class="collapse">
+  <li><a href="#prehľad-hypotéz" id="toc-prehľad-hypotéz" class="nav-link" data-scroll-target="#prehľad-hypotéz"><span class="header-section-number">4.1</span> Prehľad hypotéz</a></li>
+  <li><a href="#presnosť-predikcií-roky-2022-2024" id="toc-presnosť-predikcií-roky-2022-2024" class="nav-link" data-scroll-target="#presnosť-predikcií-roky-2022-2024"><span class="header-section-number">4.2</span> Presnosť predikcií (roky 2022 – 2024)</a></li>
+  <li><a href="#kľúčové-faktory-stabilita-výberu-lasso" id="toc-kľúčové-faktory-stabilita-výberu-lasso" class="nav-link" data-scroll-target="#kľúčové-faktory-stabilita-výberu-lasso"><span class="header-section-number">4.3</span> Kľúčové faktory (stabilita výberu LASSO)</a></li>
+  <li><a href="#overenie-hypotéz" id="toc-overenie-hypotéz" class="nav-link" data-scroll-target="#overenie-hypotéz"><span class="header-section-number">4.4</span> Overenie hypotéz</a></li>
+  <li><a href="#odporúčania-a-obmedzenia" id="toc-odporúčania-a-obmedzenia" class="nav-link" data-scroll-target="#odporúčania-a-obmedzenia"><span class="header-section-number">4.5</span> Odporúčania a obmedzenia</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -2299,7 +2300,7 @@ vertical-align: -.125em;
 
 <section id="úvod" class="level1 unnumbered">
 <h1 class="unnumbered">Úvod</h1>
-<p>Tento dokument spája tri skripty projektu do jedného reportu: sťahovanie a čistenie dát z Eurostat API, prieskumnú analýzu (EDA) a modely (dva naivné modely, lineárna regresia a LASSO pre všetky krajiny spolu aj pre bohatšie a chudobnejšie krajiny samostatne). Pred každým blokom kódu je krátky komentár, čo blok robí. (гіпотези)</p>
+<p>Tento dokument spája tri skripty projektu do jedného reportu: sťahovanie a čistenie dát z Eurostat API, prieskumnú analýzu (EDA) a modely (dva naivné modely, lineárna regresia a LASSO pre všetky krajiny spolu aj pre bohatšie a chudobnejšie krajiny samostatne). Pred každým blokom kódu je krátky komentár, čo blok robí.</p>
 <section id="úvod-a-cieľ-analýzy" class="level2" data-number="0.1">
 <h2 data-number="0.1" class="anchored" data-anchor-id="úvod-a-cieľ-analýzy"><span class="header-section-number">0.1</span> Úvod a cieľ analýzy</h2>
 <p>Analýza je určená Európskej migračnej sieti (EMN), ktorá sa zaoberá otázkami migrácie a poskytuje Európskej únii a jej členským štátom podklady na tvorbu migračnej politiky. Cieľom analýzy je zistiť, <strong>ktoré faktory súvisia s odchodom mladých ľudí za prácou do zahraničia</strong> a či má zmysel uplatňovať rovnaké opatrenia (napr. podporu miezd mladých ľudí) v ekonomicky menej rozvinutých aj v bohatších európskych krajinách.</p>
@@ -2357,11 +2358,11 @@ vertical-align: -.125em;
 <tbody>
 <tr class="odd">
 <td style="text-align: left;"><strong>H1</strong></td>
-<td style="text-align: left;">Nižšia čistá mzda, nižšie HDP na obyvateľa, vyššie riziko chudoby a vyššia nezamestnanosť mladých súvisia s vyšším podielom emigrantov vo veku 20–34 rokov (najmä v menej rozvinutých krajinách EÚ).</td>
+<td style="text-align: left;">Výška mzdy a miera nezamestnanosti majú štatisticky významný vplyv na celkovú mieru emigrácie bez ohľadu na úroveň ekonomického rozvoja krajiny.</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong>H2</strong></td>
-<td style="text-align: left;">V bohatších krajinách stráca výška čistej mzdy rozhodujúci vplyv a odchod mladých súvisí skôr so štrukturálnymi a kvalitatívnymi faktormi, ako sú <strong>vyššie zdanenie práce, zaťaženie nákladmi na bývanie, nezamestnanosť vysokoškolsky vzdelaných</strong> či <strong>vnímanie kriminality</strong>.</td>
+<td style="text-align: left;">Faktory ovplyvňujúce mieru emigrácie sa významne líšia medzi bohatšími a chudobnejšími krajinami.</td>
 </tr>
 </tbody>
 </table>
@@ -2423,15 +2424,13 @@ vertical-align: -.125em;
 <div class="cell">
 <details class="code-fold">
 <summary>Zobraziť kód</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Додаємо unit = &quot;NR&quot; та time = 2010:2024 у filters, щоб зменшити розмір запиту</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Очищаємо пошкоджений кеш і качаємо заново з update_cache = TRUE</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">clean_eurostat_cache</span>()</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>emi_real <span class="ot">&lt;-</span> <span class="fu">get_eurostat</span>(<span class="st">&quot;migr_imm1ctz&quot;</span>, <span class="at">time_format =</span> <span class="st">&quot;num&quot;</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rok</span>() <span class="sc">%&gt;%</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(sex <span class="sc">==</span> <span class="st">&quot;T&quot;</span>, age <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;Y20-24&quot;</span>, <span class="st">&quot;Y25-29&quot;</span>, <span class="st">&quot;Y30-34&quot;</span>), year <span class="sc">%in%</span> <span class="dv">2010</span><span class="sc">:</span><span class="dv">2024</span>,</span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>         <span class="fu">nchar</span>(geo) <span class="sc">==</span> <span class="dv">2</span>, <span class="fu">nchar</span>(citizen) <span class="sc">==</span> <span class="dv">2</span>, geo <span class="sc">!=</span> citizen, <span class="sc">!</span><span class="fu">is.na</span>(values)) <span class="sc">%&gt;%</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(<span class="at">geo =</span> citizen, year) <span class="sc">%&gt;%</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">emigranti_real =</span> <span class="fu">sum</span>(values), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>)</span></code></pre></div><button title="Kopírovať do schránky" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">clean_eurostat_cache</span>()</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>emi_real <span class="ot">&lt;-</span> <span class="fu">get_eurostat</span>(<span class="st">&quot;migr_imm1ctz&quot;</span>, <span class="at">time_format =</span> <span class="st">&quot;num&quot;</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rok</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(sex <span class="sc">==</span> <span class="st">&quot;T&quot;</span>, age <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;Y20-24&quot;</span>, <span class="st">&quot;Y25-29&quot;</span>, <span class="st">&quot;Y30-34&quot;</span>), year <span class="sc">%in%</span> <span class="dv">2010</span><span class="sc">:</span><span class="dv">2024</span>,</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>         <span class="fu">nchar</span>(geo) <span class="sc">==</span> <span class="dv">2</span>, <span class="fu">nchar</span>(citizen) <span class="sc">==</span> <span class="dv">2</span>, geo <span class="sc">!=</span> citizen, <span class="sc">!</span><span class="fu">is.na</span>(values)) <span class="sc">%&gt;%</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(<span class="at">geo =</span> citizen, year) <span class="sc">%&gt;%</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">emigranti_real =</span> <span class="fu">sum</span>(values), <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span>)</span></code></pre></div><button title="Kopírovať do schránky" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 </section>
@@ -2461,14 +2460,13 @@ vertical-align: -.125em;
 <div class="cell">
 <details class="code-fold">
 <summary>Zobraziť kód</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Завантаження показників якості життя (злочинність, бідність, житло)</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>kriminalita <span class="ot">&lt;-</span> <span class="fu">get_var</span>(<span class="st">&quot;ilc_mddw03&quot;</span>, hhcomp <span class="sc">==</span> <span class="st">&quot;TOTAL&quot;</span>, rskpovth <span class="sc">==</span> <span class="st">&quot;TOTAL&quot;</span>, unit <span class="sc">==</span> <span class="st">&quot;PC&quot;</span>, <span class="at">col_name =</span> <span class="st">&quot;crime_perception_pct&quot;</span>)</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>chudoba_new <span class="ot">&lt;-</span> <span class="fu">get_var</span>(<span class="st">&quot;ilc_peps01n&quot;</span>, age <span class="sc">==</span> <span class="st">&quot;TOTAL&quot;</span>, sex <span class="sc">==</span> <span class="st">&quot;T&quot;</span>, unit <span class="sc">==</span> <span class="st">&quot;PC&quot;</span>, <span class="at">col_name =</span> <span class="st">&quot;pov_new&quot;</span>)</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>chudoba_old <span class="ot">&lt;-</span> <span class="fu">get_var</span>(<span class="st">&quot;ilc_peps01&quot;</span>,  age <span class="sc">==</span> <span class="st">&quot;TOTAL&quot;</span>, sex <span class="sc">==</span> <span class="st">&quot;T&quot;</span>, unit <span class="sc">==</span> <span class="st">&quot;PC&quot;</span>, <span class="at">col_name =</span> <span class="st">&quot;pov_old&quot;</span>)</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>chudoba <span class="ot">&lt;-</span> <span class="fu">full_join</span>(chudoba_new, chudoba_old, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;geo&quot;</span>, <span class="st">&quot;year&quot;</span>)) <span class="sc">%&gt;%</span></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(geo, year, <span class="at">poverty_risk_pct =</span> <span class="fu">coalesce</span>(pov_new, pov_old))</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>byvanie     <span class="ot">&lt;-</span> <span class="fu">get_var</span>(<span class="st">&quot;ilc_lvho07a&quot;</span>, rskpovth <span class="sc">==</span> <span class="st">&quot;TOTAL&quot;</span>, age <span class="sc">==</span> <span class="st">&quot;TOTAL&quot;</span>, sex <span class="sc">==</span> <span class="st">&quot;T&quot;</span>, unit <span class="sc">==</span> <span class="st">&quot;PC&quot;</span>, <span class="at">col_name =</span> <span class="st">&quot;housing_burden_pct&quot;</span>)</span></code></pre></div><button title="Kopírovať do schránky" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>kriminalita <span class="ot">&lt;-</span> <span class="fu">get_var</span>(<span class="st">&quot;ilc_mddw03&quot;</span>, hhcomp <span class="sc">==</span> <span class="st">&quot;TOTAL&quot;</span>, rskpovth <span class="sc">==</span> <span class="st">&quot;TOTAL&quot;</span>, unit <span class="sc">==</span> <span class="st">&quot;PC&quot;</span>, <span class="at">col_name =</span> <span class="st">&quot;crime_perception_pct&quot;</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>chudoba_new <span class="ot">&lt;-</span> <span class="fu">get_var</span>(<span class="st">&quot;ilc_peps01n&quot;</span>, age <span class="sc">==</span> <span class="st">&quot;TOTAL&quot;</span>, sex <span class="sc">==</span> <span class="st">&quot;T&quot;</span>, unit <span class="sc">==</span> <span class="st">&quot;PC&quot;</span>, <span class="at">col_name =</span> <span class="st">&quot;pov_new&quot;</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>chudoba_old <span class="ot">&lt;-</span> <span class="fu">get_var</span>(<span class="st">&quot;ilc_peps01&quot;</span>,  age <span class="sc">==</span> <span class="st">&quot;TOTAL&quot;</span>, sex <span class="sc">==</span> <span class="st">&quot;T&quot;</span>, unit <span class="sc">==</span> <span class="st">&quot;PC&quot;</span>, <span class="at">col_name =</span> <span class="st">&quot;pov_old&quot;</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>chudoba <span class="ot">&lt;-</span> <span class="fu">full_join</span>(chudoba_new, chudoba_old, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;geo&quot;</span>, <span class="st">&quot;year&quot;</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">transmute</span>(geo, year, <span class="at">poverty_risk_pct =</span> <span class="fu">coalesce</span>(pov_new, pov_old))</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>byvanie     <span class="ot">&lt;-</span> <span class="fu">get_var</span>(<span class="st">&quot;ilc_lvho07a&quot;</span>, rskpovth <span class="sc">==</span> <span class="st">&quot;TOTAL&quot;</span>, age <span class="sc">==</span> <span class="st">&quot;TOTAL&quot;</span>, sex <span class="sc">==</span> <span class="st">&quot;T&quot;</span>, unit <span class="sc">==</span> <span class="st">&quot;PC&quot;</span>, <span class="at">col_name =</span> <span class="st">&quot;housing_burden_pct&quot;</span>)</span></code></pre></div><button title="Kopírovať do schránky" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 </section>
@@ -2478,10 +2476,9 @@ vertical-align: -.125em;
 <div class="cell">
 <details class="code-fold">
 <summary>Zobraziť kód</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># сирі дані: тільки об&#39;єднання і фільтр за роками</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>raw <span class="ot">&lt;-</span> <span class="fu">Reduce</span>(<span class="cf">function</span>(a, b) <span class="fu">left_join</span>(a, b, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;geo&quot;</span>, <span class="st">&quot;year&quot;</span>)),</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>              <span class="fu">list</span>(emi, emi_real, pop, mzda, nezam_edu, dan, hdp, kriminalita, chudoba, byvanie)) <span class="sc">%&gt;%</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year <span class="sc">%in%</span> <span class="dv">2010</span><span class="sc">:</span><span class="dv">2024</span>) </span></code></pre></div><button title="Kopírovať do schránky" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>raw <span class="ot">&lt;-</span> <span class="fu">Reduce</span>(<span class="cf">function</span>(a, b) <span class="fu">left_join</span>(a, b, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;geo&quot;</span>, <span class="st">&quot;year&quot;</span>)),</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>              <span class="fu">list</span>(emi, emi_real, pop, mzda, nezam_edu, dan, hdp, kriminalita, chudoba, byvanie)) <span class="sc">%&gt;%</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(year <span class="sc">%in%</span> <span class="dv">2010</span><span class="sc">:</span><span class="dv">2024</span>) </span></code></pre></div><button title="Kopírovať do schránky" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <p>Základné štatistiky sirových dát: rozmer tabuľky, počet krajín, obdobie, počet chýbajúcich hodnôt, duplicity kľúča (<code>geo</code> + <code>year</code>) a typy stĺpcov.</p>
@@ -2973,7 +2970,7 @@ housing_burden_pct          0.3951953         1.00000000</code></pre>
 </div>
 </div>
 </div>
-<p><strong>Zistenie.</strong> Mzda a HDP sú takmer duplicitné (ρ ≈ 0,96), preto v modeloch používame regularizáciu (LASSO); reálna emigrácia súvisí s mzdou (ρ ≈ −0,59) a HDP (ρ ≈ −0,54), zatiaľ čo oficiálna s prediktormi prakticky nesúvisí (|ρ| ≤ 0,23). Hodnoty v tejto mape sú počítané zo všetkých rokov.</p>
+<p><strong>Zistenie.</strong> Mzda a HDP sú takmer duplicitné (ρ ≈ 0,96), reálna emigrácia súvisí s mzdou (ρ ≈ −0,59) a HDP (ρ ≈ −0,54), zatiaľ čo oficiálna s prediktormi prakticky nesúvisí (|ρ| ≤ 0,23). Hodnoty v tejto mape sú počítané zo všetkých rokov.</p>
 </section>
 </section>
 <section id="modely" class="level1" data-number="3">
@@ -3216,6 +3213,12 @@ chudobnejšie : krajiny 7 | tréning 56 | test 21 </code></pre>
 6 poverty_risk_pct        1.17      0.241     4.86  3.84e- 6
 7 housing_burden_pct     -0.101     0.179    -0.568 5.71e- 1</code></pre>
 </div>
+<details class="code-fold">
+<summary>Zobraziť kód</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 5. Uloženie výsledkov pre dashboard</span></span>
+<span id="cb57-2"><a href="#cb57-2" aria-hidden="true" tabindex="-1"></a><span class="fu">dir.create</span>(<span class="st">&quot;data&quot;</span>, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb57-3"><a href="#cb57-3" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(res, <span class="fu">file.path</span>(<span class="st">&quot;data&quot;</span>, <span class="st">&quot;dashboard_snimka.rds&quot;</span>))</span></code></pre></div><button title="Kopírovať do schránky" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
 </div>
 <section id="rozdelenie-práce" class="level3" data-number="3.5.1">
 <h3 data-number="3.5.1" class="anchored" data-anchor-id="rozdelenie-práce"><span class="header-section-number">3.5.1</span> Rozdelenie práce</h3>
@@ -3251,44 +3254,76 @@ chudobnejšie : krajiny 7 | tréning 56 | test 21 </code></pre>
 </table>
 </section>
 </section>
-<section id="záver-výsledky-modelovania-a-overenie-hypotéz" class="level2" data-number="3.6">
-<h2 data-number="3.6" class="anchored" data-anchor-id="záver-výsledky-modelovania-a-overenie-hypotéz"><span class="header-section-number">3.6</span> Záver: výsledky modelovania a overenie hypotéz</h2>
-<section id="hodnotenie-presnosti-predikčných-modelov-testovacia-vzorka-2022-2024" class="level3" data-number="3.6.1">
-<h3 data-number="3.6.1" class="anchored" data-anchor-id="hodnotenie-presnosti-predikčných-modelov-testovacia-vzorka-2022-2024"><span class="header-section-number">3.6.1</span> 1. Hodnotenie presnosti predikčných modelov (testovacia vzorka 2022 – 2024)</h3>
-<p>Porovnanie štyroch prístupov na testovacích údajoch z rokov 2022 – 2024 ukázalo výrazné rozdiely v predikčnej presnosti aj v správaní modelov medzi skupinami krajín:</p>
-<ul>
-<li><strong>Vysoká zotrvačnosť emigrácie:</strong> Vo všetkých troch vzorkách dosiahol najnižšiu chybu predikcie <strong>naivný model poslednej známej hodnoty z roku 2021</strong> (<code>RMSE = 0,58</code> pre všetky krajiny spolu; <code>0,10</code> pre bohatšie a <code>0,84</code> pre chudobnejšie krajiny). Potvrdzuje to silnú časovú zotrvačnosť migračných tokov — krajiny s vysokým odchodom mladých ľudí v minulosti si túto tendenciu udržiavajú aj v nasledujúcich rokoch. Naivný model však len kopíruje minulosť a nevysvetľuje príčiny javu.</li>
-<li><strong>Prínos LASSO regresie pri vysvetľovaní príčin:</strong> Medzi vysvetľujúcimi modelmi bola celkovo najúspešnejšia <strong>LASSO regresia</strong> (<code>RMSE = 1,24</code>, <code>MAE = 0,89</code>), ktorá prekonala klasickú lineárnu regresiu (<code>RMSE = 1,45</code>) aj naivný priemer (<code>2,02</code>). Najvýraznejší prínos sa prejavil v <strong>chudobnejších krajinách</strong>, kde LASSO znížilo chybu <code>RMSE</code> takmer na polovicu oproti lineárnej regresii (z <code>2,33</code> na <code>1,17</code>), pretože regularizácia úspešne eliminovala preučenie na vzájomne korelovaných ekonomických ukazovateľoch.</li>
-<li><strong>Nízka variabilita v bohatších krajinách:</strong> V skupine bohatších krajín sa miera emigrácie mení len minimálne, preto tam všetky modely dosahujú veľmi nízke odchýlky (<code>RMSE</code> od <code>0,10</code> do <code>0,34</code>).</li>
-</ul>
-<hr>
 </section>
-<section id="stabilita-výberu-premenných-a-kľúčové-faktory-20-opakovaní-cv" class="level3" data-number="3.6.2">
-<h3 data-number="3.6.2" class="anchored" data-anchor-id="stabilita-výberu-premenných-a-kľúčové-faktory-20-opakovaní-cv"><span class="header-section-number">3.6.2</span> 2. Stabilita výberu premenných a kľúčové faktory (20 opakovaní CV)</h3>
-<p>Analýza podielu opakovaní, v ktorých LASSO ponechalo premennú s nenulovým koeficientom, potvrdila zásadne odlišnú štruktúru motivácií k odchodu:</p>
-<ul>
-<li><strong>Celkový súbor (všetky krajiny):</strong> Jediným 100 % stabilným faktorom je <strong>čistá mzda v PPS (<code>mzda</code>)</strong> s výrazným záporným vplyvom (priemerný koeficient <code>-1,72</code>), zatiaľ čo ostatné ukazovatele majú stabilitu len 5 – 10 %, keďže ich vysvetľujúca sila je už z veľkej časti obsiahnutá v samotnej úrovni miezd.</li>
-<li><strong>Chudobnejšie krajiny (<code>chudobnejšie</code>):</strong> Dominujú tvrdé ekonomické <em>push-faktory</em> — <strong>čistá mzda</strong> (<code>100 %</code> stabilita, koeficient <code>-1,40</code>) a <strong>daňové zaťaženie práce</strong> (<code>70 %</code> stabilita, koeficient <code>+0,35</code>). Mladých ľudí vyháňa kombinácia nízkych čistých príjmov a vysokého zdanenia práce.</li>
-<li><strong>Bohatšie krajiny (<code>bohatšie</code>):</strong> Vplyv čistej mzdy stráca rozhodujúcu silu (stabilita klesla na <code>35 %</code>) a do popredia vystupujú kvalitatívne a štrukturálne podmienky — ako jediný <code>100 %</code> stabilný faktor sa ukázalo <strong>zaťaženie nákladmi na bývanie</strong>, nasledované <strong>nezamestnanosťou vysokoškolákov</strong> (<code>70 %</code>) a <strong>daňovým zaťažením</strong> (<code>70 %</code>).</li>
-</ul>
-<hr>
+<section id="záver-výsledky-modelovania-a-overenie-hypotéz" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> Záver: výsledky modelovania a overenie hypotéz</h1>
+<section id="prehľad-hypotéz" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="prehľad-hypotéz"><span class="header-section-number">4.1</span> Prehľad hypotéz</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Označenie</th>
+<th>Hypotéza</th>
+<th>Záver</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>H1</strong></td>
+<td>Výška mzdy a miera nezamestnanosti majú významný vplyv na emigráciu bez ohľadu na rozvoj krajiny.</td>
+<td><strong>Čiastočne potvrdená</strong></td>
+</tr>
+<tr class="even">
+<td><strong>H2</strong></td>
+<td>Faktory ovplyvňujúce emigráciu sa významne líšia medzi bohatšími a chudobnejšími krajinami.</td>
+<td><strong>Potvrdená s výhradami</strong></td>
+</tr>
+</tbody>
+</table>
 </section>
-<section id="overenie-hypotéz" class="level3" data-number="3.6.3">
-<h3 data-number="3.6.3" class="anchored" data-anchor-id="overenie-hypotéz"><span class="header-section-number">3.6.3</span> 3. Overenie hypotéz</h3>
+<section id="presnosť-predikcií-roky-2022-2024" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="presnosť-predikcií-roky-2022-2024"><span class="header-section-number">4.2</span> Presnosť predikcií (roky 2022 – 2024)</h2>
+<p>Modely sme testovali na 15 krajinách (8 bohatších a 7 chudobnejších).</p>
 <ul>
-<li><strong>Hypotéza H1 (čiastočne potvrdená):</strong> Predpoklad, že horšie ekonomické podmienky zvyšujú emigráciu mladých najmä v menej rozvinutých krajinách, sa potvrdil pri <strong>čistej mzde</strong> (100 % stabilný faktor s koeficientom <code>-1,55</code> v chudobnejších krajinách). Naopak, vplyv <strong>nezamestnanosti</strong> sa nepotvrdil — v regresii vykazovala opačné znamienko (v dôsledku poklesu nezamestnanosti po masívnom odchode pracovnej sily v strednej a východnej Európe) a LASSO ju z modelu vylúčilo.</li>
-<li><strong>Hypotéza H2 (potvrdená s výhradou):</strong> Potvrdilo sa, že motívy odchodu sa medzi skupinami krajín zásadne líšia (v chudobnejších rozhoduje mzda a dane, v bohatších skôr náklady na bývanie a uplatnenie vzdelaných). Časť predpokladu, že v bohatších krajinách rozhodujú primárne dane namiesto mzdy, sa však nepotvrdila naplno (dane dosiahli 70 % stabilitu, zatiaľ čo bývanie 100 %). Hlavnou metodologickou limitáciou tohto rozdelenia je menší počet krajín v jednotlivých podskupinách (7 chudobnejších a 8 bohatších krajín).</li>
-</ul>
-<hr>
-</section>
-<section id="odporúčania-pre-migračnú-politiku-emn" class="level3" data-number="3.6.4">
-<h3 data-number="3.6.4" class="anchored" data-anchor-id="odporúčania-pre-migračnú-politiku-emn"><span class="header-section-number">3.6.4</span> 4. Odporúčania pre migračnú politiku (EMN)</h3>
-<ul>
-<li><strong>Cielená mzdová podpora:</strong> Opatrenia zamerané na zvyšovanie čistých príjmov a znižovanie odvodového zaťaženia mladých ľudí majú vysoký zmysel predovšetkým v <strong>chudobnejších krajinách EÚ</strong>, kde sú mzdy hlavným motorom emigrácie.</li>
-<li><strong>Dostupnosť bývania a uplatnenie absolventov:</strong> V <strong>bohatších členských štátoch</strong> plošné zvyšovanie miezd odchod mladých výraznejšie neovplyvní; kľúčové je zamerať sa na <strong>dostupnosť bývania</strong> a kvalitné pracovné uplatnenie pre absolventov vysokých škôl.</li>
-<li><strong>Rozlíšenie predikcie a kauzality:</strong> Pri tvorbe politík nemožno vychádzať z naivných prognóz založených na minulých hodnotách — hoci presne predpovedajú krátkodobý vývoj (vďaka zotrvačnosti), neodhalia štrukturálne príčiny odchodu mladých ľudí.</li>
+<li><strong>Emigrácia má silnú zotrvačnosť.</strong> Najpresnejší bol jednoduchý naivný model z posledného známeho roka 2021 (<code>RMSE = 0,58</code> celkovo, <code>0,10</code> pre bohatšie a <code>0,84</code> pre chudobnejšie krajiny). Krajiny s vysokým odchodom mladých si ho dlhodobo držia. Tento model však len kopíruje minulosť a nevysvetľuje príčiny.</li>
+<li><strong>LASSO je najlepší vysvetľujúci model.</strong> Pre všetky krajiny spolu porazil LASSO (<code>RMSE = 1,24</code>) lineárnu regresiu (<code>1,45</code>) aj priemer (<code>2,02</code>). V chudobnejších krajinách znížil chybu takmer na polovicu (z <code>2,33</code> na <code>1,17</code>), pretože dobre zvláda menší počet dát a prepojené ukazovatele.</li>
+<li><strong>V bohatších krajinách modely narážajú na limity.</strong> Emigrácia sa tam takmer nemení (0,4 až 1,3 na 1 000 obyvateľov), preto sú chyby nízke u všetkých modelov. LASSO (<code>RMSE = 0,31</code>) sa tam takmer nelíši od obyčajného priemeru (<code>0,34</code>), čo znamená, že sledované faktory odchod v tejto skupine slabo vysvetľujú.</li>
 </ul>
 </section>
+<section id="kľúčové-faktory-stabilita-výberu-lasso" class="level2" data-number="4.3">
+<h2 data-number="4.3" class="anchored" data-anchor-id="kľúčové-faktory-stabilita-výberu-lasso"><span class="header-section-number">4.3</span> Kľúčové faktory (stabilita výberu LASSO)</h2>
+<p>Stabilita ukazuje, v koľkých percentách prípadov (z 20 opakovaní) LASSO ponechalo daný faktor v modeli.</p>
+<ul>
+<li><strong>Všetky krajiny spolu:</strong> Jediným stabilným faktorom (<code>100 %</code>) je <strong>čistá mzda v PPS</strong> so záporným vplyvom (koeficient <code>−1,77</code>). Ostatné ukazovatele majú stabilitu len <code>5 – 10 %</code>.</li>
+<li><strong>Chudobnejšie krajiny:</strong> Rozhoduje <strong>čistá mzda</strong> (<code>100 %</code>, koeficient <code>−1,55</code>) a <strong>zdanenie práce</strong> (<code>70 %</code>, koeficient <code>+0,35</code>). Nižšie platy a vyššie dane zvyšujú emigráciu.</li>
+<li><strong>Bohatšie krajiny:</strong> Mzda stráca význam (stabilita <code>35 %</code>). LASSO vyberá náklady na bývanie (<code>100 %</code>), nezamestnanosť vysokoškolákov (<code>70 %</code>) a dane (<code>70 %</code>). Tieto vplyvy sú však veľmi slabé (koeficienty do <code>0,09</code>) a pri bývaní a daniach majú dokonca opačné znamienko než predpokladá teória, čo skôr odráža rozdiely medzi štátmi než dôvod odchodu.</li>
+</ul>
+</section>
+<section id="overenie-hypotéz" class="level2" data-number="4.4">
+<h2 data-number="4.4" class="anchored" data-anchor-id="overenie-hypotéz"><span class="header-section-number">4.4</span> Overenie hypotéz</h2>
+<p><strong>H1: Čiastočne potvrdená</strong></p>
+<ul>
+<li><strong>Mzda (potvrdená len čiastočne):</strong> Silne a stabilne vplýva na emigráciu celkovo aj v chudobnejších krajinách (<code>100 %</code> stabilita, <code>p &lt; 0,001</code>). V bohatších krajinách však jej vplyv mizne, takže neplatí „bez ohľadu na úroveň rozvoja“.</li>
+<li><strong>Nezamestnanosť (nepotvrdená):</strong> V LASSO pre všetky krajiny je nestabilná (<code>5 – 10 %</code>). V regresii má síce nízku p-hodnotu (<code>p ≈ 0,007</code>), no záporné znamienko (<code>−0,47</code>), čo skresľujú najmä Grécko a Španielsko (vysoká nezamestnanosť, no nízka emigrácia).</li>
+</ul>
+<p><strong>H2: Potvrdená s výhradami</strong></p>
+<ul>
+<li>Faktory sa medzi skupinami líšia: v chudobnejších krajinách dominuje mzda (korelácia <code>−0,82</code>) a dane, v bohatších má mzda slabý vplyv (korelácia <code>−0,28</code>).</li>
+<li><strong>Výhrady:</strong> Rozdiel sme netestovali priamo (interakciou), skupiny majú málo krajín (7 a 8) a vybrané faktory v bohatších krajinách majú veľmi slabé a ťažko vysvetliteľné koeficienty.</li>
+</ul>
+</section>
+<section id="odporúčania-a-obmedzenia" class="level2" data-number="4.5">
+<h2 data-number="4.5" class="anchored" data-anchor-id="odporúčania-a-obmedzenia"><span class="header-section-number">4.5</span> Odporúčania a obmedzenia</h2>
+<ul>
+<li><strong>Politika v chudobnejších krajinách:</strong> Dáta jasne podporujú zvyšovanie čistých miezd a znižovanie daňovo-odvodového zaťaženia práce mladých.</li>
+<li><strong>Politika v bohatších krajinách:</strong> Samotné zvyšovanie miezd odchod výraznejšie nezastaví. Na pochopenie migrácie treba skúmať iné faktory (napr. dostupnosť bývania, kariérne príležitosti).</li>
+<li><strong>Obmedzenia dát:</strong> Pracovali sme s 15 krajinami v období 2014 – 2024 (pre zmenu metodiky dát v roku 2014). Ide o štatistické súvislosti medzi krajinami, nie o priamy dôkaz príčiny a následku.</li>
+</ul>
 </section>
 </section>
 
